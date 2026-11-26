@@ -214,7 +214,13 @@ export default class HTMLParser {
       }
     }
 
-    if (html.length > lastIndex) {
+    if (tagCDATA && lastCDATAIndex < html.length) {
+      // An unfinished script or style still contains CDATA at end of input.
+      saveBlock('cdata', html.slice(lastCDATAIndex), lastCDATAIndex, {
+        tagName: tagCDATA,
+        attrs: attrsCDATA,
+      })
+    } else if (html.length > lastIndex) {
       // End text
       text = html.substring(lastIndex, html.length)
       saveBlock('text', text, lastIndex)
