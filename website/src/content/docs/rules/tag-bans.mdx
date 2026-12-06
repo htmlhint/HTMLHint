@@ -1,0 +1,43 @@
+---
+id: tag-bans
+title: tag-bans
+description: Disallows the HTML tags listed in the rule options.
+pagefind: false
+sidebar:
+  badge: New
+  hidden: true
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+Disallows the HTML tags listed in the rule options.
+
+Level: <Badge text="Error" variant="danger" />
+
+## Config value
+
+The rule accepts an array of tag names. Matching is case-insensitive.
+
+```json
+{
+  "tag-bans": ["b", "br"]
+}
+```
+
+## Example
+
+The following patterns are considered rule violations when `b` is banned:
+
+```html
+<b>Bold text</b>
+```
+
+The following pattern is not considered a rule violation:
+
+```html
+<strong>Strong text</strong>
+```
+
+## Why this rule is important
+
+Projects can use this rule to enforce their own markup conventions, such as avoiding presentation-only elements in favor of semantic alternatives. See the [MDN HTML element reference](https://developer.mozilla.org/en-US/docs/Web/HTML/Element) for the purpose and semantics of individual elements.
