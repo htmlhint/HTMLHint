@@ -16,16 +16,16 @@ jobs:
   configure-labels:
     permissions:
       contents: read # for actions/checkout to fetch the labels manifest
-      issues: write # for action-label-syncer to create, update and delete labels
-    runs-on: ubuntu-latest
+      issues: write # for label-sync to create, update and delete labels
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - uses: micnncim/action-label-syncer@3abd5ab72fda571e69fffd97bd4e0033dd5f495c # v1.3.0
+      - uses: EndBug/label-sync@52074158190acb45f3077f9099fea818aa43f97a # v2.3.3
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          repository: ${{ github.repository }}
-          manifest: .github/labels.yml
+          config-file: .github/labels.yml
+          delete-other-labels: true

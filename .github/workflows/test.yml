@@ -20,6 +20,7 @@ permissions:
 jobs:
   lint:
     runs-on: ubuntu-slim
+    timeout-minutes: 10
     steps:
       - name: ⬇️ Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -27,7 +28,7 @@ jobs:
           persist-credentials: false
 
       - name: ⎔ Setup node
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: npm
 
@@ -40,6 +41,7 @@ jobs:
   build:
     runs-on: ${{ matrix.os }}
     needs: lint
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -47,7 +49,11 @@ jobs:
           - 22
           - 24
           - 26
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest]
+        include:
+          # Windows runners are slower, so cover them on the active LTS only
+          - node: 24
+            os: windows-latest
 
     steps:
       - name: ⬇️ Checkout
@@ -56,7 +62,7 @@ jobs:
           persist-credentials: false
 
       - name: ⎔ Setup node ${{ matrix.node }}
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -73,6 +79,6 @@ jobs:
       - name: Run tests
         uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
         with:
-          timeout_minutes: 20
+          timeout_minutes: 10
           max_attempts: 3
           command: npm run test
