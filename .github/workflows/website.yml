@@ -47,7 +47,7 @@ jobs:
       - name: 📥 Download deps
         run: |
           cd website
-          npm ci
+          npm ci --no-audit --no-fund
 
       - name: Run build
         run: |

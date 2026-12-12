@@ -33,7 +33,7 @@ jobs:
           cache: npm
 
       - name: 📥 Download deps
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       - name: 🧪 Run lint
         run: npm run lint
@@ -68,7 +68,7 @@ jobs:
           cache: npm
 
       - name: 📥 Download deps
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       - name: 🏗 Build
         run: npm run build
@@ -77,8 +77,5 @@ jobs:
         run: git diff --exit-code
 
       - name: Run tests
-        uses: nick-fields/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
-        with:
-          timeout_minutes: 10
-          max_attempts: 3
-          command: npm run test
+        run: npm run test
+        timeout-minutes: 10
