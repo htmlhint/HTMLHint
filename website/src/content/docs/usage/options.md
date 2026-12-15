@@ -111,7 +111,7 @@ When specifying a directory, HTMLHint will:
 
 1. Recursively search for all `.js` files in the directory
 2. Load each file as a custom rule module
-3. Skip any files that fail to load (errors are silently ignored)
+3. Warn on stderr about files that fail to load and continue loading the remaining rules
 
 This makes it easy to organize multiple custom rules in a single directory structure.
 

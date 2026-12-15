@@ -263,5 +263,5 @@ HTMLHint will recursively find all `.js` files in the specified directory and lo
 - **Rule not loading**: Check that your file exports a function and calls `HTMLHint.addRule()`
 - **Rule not running**: Ensure the rule is enabled in your configuration
 - **Parser errors**: Verify that you're using the correct event names and object properties
-- **Silent failures**: Custom rules that fail to load are silently ignored - check your JavaScript syntax
+- **Loading failures**: Check stderr for a warning with the rule file path and error message
 - **Incorrect rule reporting**: Make sure you're using arrow functions for event listeners to preserve the `this` context
