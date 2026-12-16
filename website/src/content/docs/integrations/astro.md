@@ -22,7 +22,7 @@ Add a `lint:html` script alongside your existing build script in `package.json`:
 {
   "scripts": {
     "build": "astro build",
-    "lint:html": "htmlhint "dist/**/*.html""
+    "lint:html": "htmlhint \"dist/**/*.html\""
   }
 }
 ```
