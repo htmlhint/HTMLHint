@@ -417,12 +417,13 @@ function getConfig(
   formatter: Formatter
 ): Ruleset | undefined {
   if (configPath === undefined && existsSync(base)) {
-    // find default config file in parent directory
+    // Normalize mixed separators before walking the parent directories.
+    base = resolve(base)
     if (statSync(base).isDirectory() === false) {
       base = dirname(base)
     }
 
-    while (base) {
+    while (true) {
       const tmpConfigFile = resolve(base, '.htmlhintrc')
 
       if (existsSync(tmpConfigFile)) {
@@ -430,7 +431,11 @@ function getConfig(
         break
       }
 
-      base = base.substring(0, base.lastIndexOf(sep))
+      const parent = dirname(base)
+      if (parent === base) {
+        break
+      }
+      base = parent
     }
   }
 
