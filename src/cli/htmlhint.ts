@@ -245,8 +245,12 @@ function loadRule(filepath: string) {
   try {
     const module = require(filepath)
     module(HTMLHint)
-  } catch (e) {
-    // ignore
+  } catch (error) {
+    console.warn(
+      'Warning: Could not load custom rule %s: %s',
+      filepath,
+      error instanceof Error ? error.message : String(error)
+    )
   }
 }
 
