@@ -274,7 +274,12 @@ function hintAllFiles(
   }) => void
 ) {
   const globInfo = getGlobInfo(target)
+  // Allow spaces around the commas in a list of ignore patterns.
   globInfo.ignore = options.ignore
+    ?.split(',')
+    .map((pattern) => pattern.trim())
+    .filter(Boolean)
+    .join(',')
 
   const formatter = options.formatter
 
