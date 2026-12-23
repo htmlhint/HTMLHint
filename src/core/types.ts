@@ -24,10 +24,10 @@ export interface Ruleset {
   'empty-tag-not-self-closed'?: boolean
   'form-method-require'?: boolean
   'head-script-disabled'?: boolean | 'allow-non-blocking'
-  'href-abs-or-rel'?: 'abs' | 'rel'
+  'href-abs-or-rel'?: false | 'abs' | 'rel'
   'id-class-ad-disabled'?: boolean
   'id-class-value'?:
-    'underline' | 'dash' | 'hump' | { regId: RegExp; message: string }
+    false | 'underline' | 'dash' | 'hump' | { regId: RegExp; message: string }
   'id-unique'?: boolean
   'inline-script-disabled'?: boolean
   'inline-style-disabled'?: boolean
@@ -55,7 +55,7 @@ export interface Ruleset {
   'tag-self-close'?: boolean
   'tagname-lowercase'?: boolean | Array<string | RegExp>
   'tagname-specialchars'?: boolean
-  'tags-check'?: { [tagName: string]: Record<string, unknown> }
+  'tags-check'?: false | { [tagName: string]: Record<string, unknown> }
   'title-require'?: boolean
   // There may be other unknown rules
   [ruleId: string]: unknown
