@@ -584,6 +584,22 @@ describe('HTMLParser: Object parse', () => {
       '<style type="text/css">body{font-size:12px;\r\nbackground-color:green;}</style>'
     )
   })
+
+  it('should match cdata tag names case-insensitively', (done) => {
+    const parser = new HTMLParser()
+    const arrEvents = []
+    getAllEvents(parser, arrEvents, () => {
+      expect(arrEvents[1]).toEvent('tagstart', { tagName: 'SCRIPT' })
+      expect(arrEvents[2]).toEvent('cdata', {
+        tagName: 'SCRIPT',
+        raw: 'var a = "<div>";',
+      })
+      expect(arrEvents[3]).toEvent('tagend', { tagName: 'Script' })
+      expect(arrEvents[4]).toEvent('tagstart', { tagName: 'p' })
+      done()
+    })
+    parser.parse('<SCRIPT>var a = "<div>";</Script><p>')
+  })
 })
 
 describe('HTMLParser: Case parse', () => {
