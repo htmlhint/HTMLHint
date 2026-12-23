@@ -3,8 +3,8 @@
 import { queue as asyncQueue, series as asyncSeries } from 'async'
 import { Command } from 'commander'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'fs'
-import { globStream, globSync } from 'glob'
-import { dirname, resolve, sep } from 'path'
+import { escape, globStream, globSync } from 'glob'
+import { dirname, isAbsolute, resolve, sep } from 'path'
 import { styleText } from 'node:util'
 import { parseGlob } from './parse-glob'
 // Native fetch is available in Node.js 18+
@@ -473,8 +473,16 @@ function walkPath(
   const arrIgnores = ['**/node_modules/**']
 
   if (ignore) {
+    const cwd = escape(process.cwd().split(sep).join('/'))
     ignore.split(',').forEach((pattern) => {
-      arrIgnores.push(pattern)
+      // Backslashes escape glob characters, including on Windows.
+      const glob = pattern.replace(/\/$/, '/**')
+      arrIgnores.push(glob)
+
+      // Match from the invocation directory as well as the target's glob base.
+      if (!isAbsolute(glob)) {
+        arrIgnores.push(`${cwd}/${glob}`)
+      }
     })
   }
 
