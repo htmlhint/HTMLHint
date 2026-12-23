@@ -54,7 +54,7 @@ After that, You can run HTMLHint on any file or directory like this:
 
 ```bash
 ./node_modules/.bin/htmlhint www/index.html
-./node_modules/.bin/htmlhint www/**/*.html
+./node_modules/.bin/htmlhint "www/**/*.html"
 ```
 
 Or, you can use HTMLHint programmatically.
@@ -88,7 +88,7 @@ After that, you can run HTMLHint on any file like this:
 
 ```bash
 htmlhint www/index.html
-htmlhint www/**/*.html
+htmlhint "www/**/*.html"
 ```
 
 You can even launch HTMLHint to analyze an URL:
