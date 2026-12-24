@@ -4,7 +4,11 @@ export default {
   id: 'inline-script-disabled',
   description: 'Inline script cannot be used.',
   init(parser, reporter) {
-    // The event handler attributes of HTML and of the browsers, without "on"
+    // The names of event handler attributes without "on". Most of them are in the
+    // HTML standard or in other web standards such as Pointer Events:
+    // https://html.spec.whatwg.org/multipage/indices.html#ix-event-handlers
+    // Non-standard names like beforecopy, mousewheel, search or
+    // webkitfullscreenchange are here because Chromium still runs them.
     const mapEvents = parser.makeMap(
       'abort,afterprint,animationcancel,animationend,animationiteration,animationstart,auxclick,' +
         'beforecopy,beforecut,beforeinput,beforematch,beforepaste,beforeprint,beforetoggle,beforeunload,blur,' +
