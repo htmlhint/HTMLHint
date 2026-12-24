@@ -10,7 +10,7 @@ keywords:
 
 import { Badge } from '@astrojs/starlight/components';
 
-All `<input>` tags must have a corresponding `<label>` tag.
+All `<input>` tags must have a corresponding `<label>` tag, except for hidden inputs and buttons (`type` is `button`, `hidden`, `image`, `reset` or `submit`).
 
 Level: <Badge text="Warning" variant="caution" />
 
@@ -34,6 +34,7 @@ Level: <Badge text="Warning" variant="caution" />
 <label for="some-id"/><input id="some-id" type="password" />
 <input id="some-id" type="password" /> <label for="some-id"/>
 <label>Password <input type="password" /></label>
+<input type="submit" value="Log in" />
 ```
 
 ### Why this rule is important

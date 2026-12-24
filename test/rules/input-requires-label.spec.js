@@ -64,6 +64,15 @@ describe(`Rules: ${ruleId}`, () => {
       expect(messages.length).toBe(0)
     })
 
+    it.each(['button', 'image', 'reset', 'submit', 'SUBMIT', 'HIDDEN'])(
+      'Input of type %s without a label should result in no error',
+      (type) => {
+        const code = `<input type="${type}" value="Send" alt="Send">`
+        const messages = HTMLHint.verify(code, ruleOptions)
+        expect(messages.length).toBe(0)
+      }
+    )
+
     it('Hidden input nested inside label should result in no error', () => {
       const code = '<label><input type="hidden" /></label>'
       const messages = HTMLHint.verify(code, ruleOptions)

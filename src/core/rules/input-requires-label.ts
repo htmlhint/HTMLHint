@@ -5,6 +5,8 @@ export default {
   id: 'input-requires-label',
   description: 'All [ input ] tags must have a corresponding [ label ] tag. ',
   init(parser, reporter) {
+    // Buttons are labelled by their value or alt attribute, not by a <label>
+    const typesWithoutLabel = ['button', 'hidden', 'image', 'reset', 'submit']
     const labelTags: Array<{
       event: Block
       col: number
@@ -29,7 +31,8 @@ export default {
 
       if (tagName === 'input') {
         // label is not required for hidden input
-        if (mapAttrs['type'] !== 'hidden') {
+        const type = (mapAttrs['type'] || '').toLowerCase()
+        if (!typesWithoutLabel.includes(type)) {
           inputTags.push({
             event: event,
             col: col,
