@@ -45,4 +45,36 @@ describe(`Rules: ${ruleId}`, () => {
     expect(messages[0].type).toBe('warning')
     expect(messages[1].col).toBe(48)
   })
+
+  it.each([
+    'onanimationend',
+    'onbeforeunload',
+    'oncontextmenu',
+    'ondragstart',
+    'oninput',
+    'onMouseUp',
+    'onpaste',
+    'onplay',
+    'onpointerdown',
+    'onreset',
+    'ontoggle',
+    'ontouchstart',
+    'ontransitionend',
+    'onwheel',
+  ])('Inline %s should result in an error', (name) => {
+    const code = `<div ${name}="alert(1);"></div>`
+    const messages = HTMLHint.verify(code, ruleOptions)
+    expect(messages.length).toBe(1)
+    expect(messages[0].rule.id).toBe(ruleId)
+    expect(messages[0].line).toBe(1)
+    expect(messages[0].col).toBe(5)
+  })
+
+  it.each(['on', 'onconstructor', 'once', 'input', 'data-onclick'])(
+    '%s should not result in an error',
+    (name) => {
+      const messages = HTMLHint.verify(`<div ${name}="a"></div>`, ruleOptions)
+      expect(messages.length).toBe(0)
+    }
+  )
 })

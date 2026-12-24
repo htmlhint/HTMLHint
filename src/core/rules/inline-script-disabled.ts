@@ -4,19 +4,38 @@ export default {
   id: 'inline-script-disabled',
   description: 'Inline script cannot be used.',
   init(parser, reporter) {
+    // The event handler attributes of HTML and of the browsers, without "on"
+    const mapEvents = parser.makeMap(
+      'abort,afterprint,animationcancel,animationend,animationiteration,animationstart,auxclick,' +
+        'beforecopy,beforecut,beforeinput,beforematch,beforepaste,beforeprint,beforetoggle,beforeunload,blur,' +
+        'cancel,canplay,canplaythrough,change,click,close,command,contentvisibilityautostatechange,' +
+        'contextlost,contextmenu,contextrestored,copy,cuechange,cut,dblclick,' +
+        'drag,dragend,dragenter,dragleave,dragover,dragstart,drop,durationchange,emptied,ended,error,' +
+        'focus,formdata,gotpointercapture,hashchange,input,invalid,keydown,keypress,keyup,' +
+        'languagechange,load,loadeddata,loadedmetadata,loadstart,lostpointercapture,message,messageerror,' +
+        'mousedown,mouseenter,mouseleave,mousemove,mouseout,mouseover,mouseup,mousewheel,' +
+        'offline,online,pagehide,pagereveal,pageshow,pageswap,paste,pause,play,playing,' +
+        'pointercancel,pointerdown,pointerenter,pointerleave,pointermove,pointerout,pointerover,' +
+        'pointerrawupdate,pointerup,popstate,progress,ratechange,rejectionhandled,reset,resize,' +
+        'scroll,scrollend,scrollsnapchange,scrollsnapchanging,search,securitypolicyviolation,' +
+        'seeked,seeking,select,selectionchange,selectstart,slotchange,stalled,storage,submit,suspend,' +
+        'timeupdate,toggle,touchcancel,touchend,touchmove,touchstart,' +
+        'transitioncancel,transitionend,transitionrun,transitionstart,' +
+        'unhandledrejection,unload,volumechange,waiting,webkitanimationend,webkitanimationiteration,' +
+        'webkitanimationstart,webkitfullscreenchange,webkitfullscreenerror,webkittransitionend,wheel'
+    )
+
     parser.addListener('tagstart', (event) => {
       const attrs = event.attrs
       let attr
       const col = event.col + event.tagName.length + 1
       let attrName
-      const reEvent =
-        /^on(unload|message|submit|select|scroll|resize|mouseover|mouseout|mousemove|mouseleave|mouseenter|mousedown|load|keyup|keypress|keydown|focus|dblclick|click|change|blur|error)$/i
 
       for (let i = 0, l = attrs.length; i < l; i++) {
         attr = attrs[i]
         attrName = attr.name.toLowerCase()
 
-        if (reEvent.test(attrName) === true) {
+        if (/^on/.test(attrName) && mapEvents[attrName.slice(2)] === true) {
           reporter.warn(
             `Inline script [ ${attr.raw} ] cannot be used.`,
             event.line,
