@@ -16,7 +16,7 @@ export default {
         attrName = attr.name
 
         if (/^(id|class)$/i.test(attrName)) {
-          if (/(^|[-_])ad([-_]|$)/i.test(attr.value)) {
+          if (/(^|[-_\s])ad([-_\s]|$)/i.test(attr.value)) {
             reporter.warn(
               `The value of attribute ${attrName} cannot use the ad keyword.`,
               event.line,

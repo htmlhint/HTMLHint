@@ -122,4 +122,22 @@ describe(`Rules: ${ruleId}`, () => {
     messages = HTMLHint.verify(code, ruleOptions)
     expect(messages.length).toBe(0)
   })
+
+  it.each(['box ad', 'ad box', 'box ad-left wide', 'left_ad\nbox'])(
+    'Class list "%s" with an ad class should result in an error',
+    (classes) => {
+      const code = `<div class="${classes}">test</div>`
+      const messages = HTMLHint.verify(code, ruleOptions)
+      expect(messages.length).toBe(1)
+      expect(messages[0].rule.id).toBe(ruleId)
+      expect(messages[0].line).toBe(1)
+      expect(messages[0].col).toBe(5)
+    }
+  )
+
+  it('Class list without an ad class should not result in an error', () => {
+    const code = '<div class="add head badge ads">test</div>'
+    const messages = HTMLHint.verify(code, ruleOptions)
+    expect(messages.length).toBe(0)
+  })
 })
