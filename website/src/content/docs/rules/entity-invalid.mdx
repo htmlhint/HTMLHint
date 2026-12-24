@@ -1,0 +1,41 @@
+---
+id: entity-invalid
+title: entity-invalid
+description: Detects unknown named character references in HTML text and attribute values.
+pagefind: false
+sidebar:
+  badge: New
+  hidden: true
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+Checks names such as `&nbsp;` in text and attribute values against the [HTML list of named character references](https://html.spec.whatwg.org/multipage/named-characters.html). Names are case-sensitive.
+
+Level: <Badge text="Error" variant="danger" />
+
+## Config value
+
+- `true` enables the rule.
+- `false` disables the rule (default).
+
+### Valid examples
+
+```html
+<p>Tea&nbsp;&amp;&nbsp;coffee</p>
+<img alt="Tom &amp; Jerry" src="cartoon.png" />
+<a href="?page=1&sort=date">Q&A</a>
+```
+
+### Invalid examples
+
+```html
+<p>Tea&space;and coffee</p>
+<img alt="Tom &Amp; Jerry" src="cartoon.png" />
+```
+
+## Why this rule is important
+
+A misspelled reference can appear as literal text in the browser. Use `&nbsp;` for a non-breaking space and `&amp;` for an ampersand.
+
+This rule only checks names that end in a semicolon. It skips numeric references such as `&#160;`, comments, and the contents of `<script>` and `<style>` elements.
