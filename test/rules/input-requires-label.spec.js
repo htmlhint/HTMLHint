@@ -67,7 +67,7 @@ describe(`Rules: ${ruleId}`, () => {
     it.each(['button', 'image', 'reset', 'submit', 'SUBMIT', 'HIDDEN'])(
       'Input of type %s without a label should result in no error',
       (type) => {
-        const code = `<input type="${type}" value="Send" alt="Send">`
+        const code = `<input type="${type}">`
         const messages = HTMLHint.verify(code, ruleOptions)
         expect(messages.length).toBe(0)
       }

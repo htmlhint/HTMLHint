@@ -30,7 +30,6 @@ export default {
       const col = event.col + tagName.length + 1
 
       if (tagName === 'input') {
-        // label is not required for hidden input
         const type = (mapAttrs['type'] || '').toLowerCase()
         if (!typesWithoutLabel.includes(type)) {
           inputTags.push({
