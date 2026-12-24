@@ -600,6 +600,25 @@ describe('HTMLParser: Object parse', () => {
     })
     parser.parse('<SCRIPT>var a = "<div>";</Script><p>')
   })
+
+  it('should end cdata at the end tag when the code contains "<!"', () => {
+    const codes = [
+      'if (a<!b) { c() }',
+      's = "<!--"',
+      '<!-- a -->',
+      '<!--\na()\n//-->',
+    ]
+    codes.forEach((code) => {
+      const parser = new HTMLParser()
+      const arrEvents = []
+      getAllEvents(parser, arrEvents, () => {})
+      parser.parse(`<script>${code}</script><p>a</p><!-- b -->`)
+      expect(arrEvents[2]).toEvent('cdata', { tagName: 'script', raw: code })
+      expect(arrEvents[3]).toEvent('tagend', { tagName: 'script' })
+      expect(arrEvents[4]).toEvent('tagstart', { tagName: 'p' })
+      expect(arrEvents[7]).toEvent('comment', { content: ' b ' })
+    })
+  })
 })
 
 describe('HTMLParser: Case parse', () => {
