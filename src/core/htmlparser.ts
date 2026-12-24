@@ -89,7 +89,7 @@ export default class HTMLParser {
       }
 
       return (
-        mapCdataTags[tagName] &&
+        mapCdataTags[tagName.toLowerCase()] &&
         attrType.value.indexOf('text/ng-template') === -1
       )
     }
@@ -133,7 +133,7 @@ export default class HTMLParser {
       lastIndex = regTag.lastIndex
 
       if ((tagName = match[1])) {
-        if (tagCDATA && tagName === tagCDATA) {
+        if (tagCDATA && tagName.toLowerCase() === tagCDATA.toLowerCase()) {
           // Output CDATA before closing the label
           text = arrCDATA.join('')
           saveBlock('cdata', text, lastCDATAIndex, {

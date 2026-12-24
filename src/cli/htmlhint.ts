@@ -3,8 +3,8 @@
 import { queue as asyncQueue, series as asyncSeries } from 'async'
 import { Command } from 'commander'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'fs'
-import { globStream, globSync } from 'glob'
-import { dirname, resolve, sep } from 'path'
+import { escape, globStream, globSync } from 'glob'
+import { dirname, isAbsolute, resolve, sep } from 'path'
 import { styleText } from 'node:util'
 import { parseGlob } from './parse-glob'
 // Native fetch is available in Node.js 18+
@@ -36,8 +36,8 @@ program.on('--help', () => {
   console.log('    htmlhint')
   console.log('    htmlhint www')
   console.log('    htmlhint www/test.html')
-  console.log('    htmlhint www/**/*.xhtml')
-  console.log('    htmlhint www/**/*.{htm,html}')
+  console.log('    htmlhint "www/**/*.xhtml"')
+  console.log('    htmlhint "www/**/*.{htm,html}"')
   console.log('    htmlhint https://www.example.com/')
   console.log('    cat test.html | htmlhint stdin')
   console.log('    htmlhint --list')
@@ -46,7 +46,7 @@ program.on('--help', () => {
     '    htmlhint --rules tag-pair,id-class-value=underline test.html'
   )
   console.log('    htmlhint --config .htmlhintrc test.html')
-  console.log('    htmlhint --ignore **/build/**,**/test/**')
+  console.log('    htmlhint --ignore "**/build/**,**/test/**"')
   console.log('    htmlhint --rulesdir ./rules/')
   console.log('')
 })
@@ -245,8 +245,12 @@ function loadRule(filepath: string) {
   try {
     const module = require(filepath)
     module(HTMLHint)
-  } catch (e) {
-    // ignore
+  } catch (error) {
+    console.warn(
+      'Warning: Could not load custom rule %s: %s',
+      filepath,
+      error instanceof Error ? error.message : String(error)
+    )
   }
 }
 
@@ -270,7 +274,12 @@ function hintAllFiles(
   }) => void
 ) {
   const globInfo = getGlobInfo(target)
+  // Allow spaces around the commas in a list of ignore patterns.
   globInfo.ignore = options.ignore
+    ?.split(',')
+    .map((pattern) => pattern.trim())
+    .filter(Boolean)
+    .join(',')
 
   const formatter = options.formatter
 
@@ -413,12 +422,13 @@ function getConfig(
   formatter: Formatter
 ): Ruleset | undefined {
   if (configPath === undefined && existsSync(base)) {
-    // find default config file in parent directory
+    // Normalize mixed separators before walking the parent directories.
+    base = resolve(base)
     if (statSync(base).isDirectory() === false) {
       base = dirname(base)
     }
 
-    while (base) {
+    while (true) {
       const tmpConfigFile = resolve(base, '.htmlhintrc')
 
       if (existsSync(tmpConfigFile)) {
@@ -426,7 +436,11 @@ function getConfig(
         break
       }
 
-      base = base.substring(0, base.lastIndexOf(sep))
+      const parent = dirname(base)
+      if (parent === base) {
+        break
+      }
+      base = parent
     }
   }
 
@@ -464,8 +478,16 @@ function walkPath(
   const arrIgnores = ['**/node_modules/**']
 
   if (ignore) {
+    const cwd = escape(process.cwd().split(sep).join('/'))
     ignore.split(',').forEach((pattern) => {
-      arrIgnores.push(pattern)
+      // Backslashes escape glob characters, including on Windows.
+      const glob = pattern.replace(/\/$/, '/**')
+      arrIgnores.push(glob)
+
+      // Match from the invocation directory as well as the target's glob base.
+      if (!isAbsolute(glob)) {
+        arrIgnores.push(`${cwd}/${glob}`)
+      }
     })
   }
 
