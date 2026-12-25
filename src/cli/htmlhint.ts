@@ -21,7 +21,8 @@ const pkg = require('../../package.json')
 function map(val: string) {
   const objMap: { [name: string]: string | true } = {}
   val.split(',').forEach((item) => {
-    const arrItem = item.split(/\s*=\s*/)
+    // Allow spaces around the commas in a list of rules.
+    const arrItem = item.trim().split(/\s*=\s*/)
     objMap[arrItem[0]] = arrItem[1] ? arrItem[1] : true
   })
   return objMap
