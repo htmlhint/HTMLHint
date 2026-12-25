@@ -215,7 +215,10 @@ function hintTargets(
       allHintCount: allHintCount,
       time: spendTime,
     })
-    process.exit(!cliOptions.warn && allHintCount > 0 ? 1 : 0)
+    const exitCode = !cliOptions.warn && allHintCount > 0 ? 1 : 0
+    // Writes to a pipe can be asynchronous, and exiting drops the pending
+    // ones. This callback runs once everything before it is written.
+    process.stdout.write('', () => process.exit(exitCode))
   })
 }
 
