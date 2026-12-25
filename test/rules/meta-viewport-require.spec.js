@@ -34,4 +34,28 @@ describe('Rule: meta-viewport-require', () => {
       '<meta name="viewport"> must be present in <head> tag.'
     )
   })
+
+  it('should report an error when meta viewport is only inside body after head', () => {
+    const code = `<!DOCTYPE html><html><head></head><body><meta name="viewport" content="width=device-width, initial-scale=1"></body></html>`
+    const messages = HTMLHint.verify(code, { [ruleId]: true })
+    expect(messages.length).toBe(1)
+    expect(messages[0].message).toBe(
+      '<meta name="viewport"> must be present in <head> tag.'
+    )
+  })
+
+  it('should report an error when meta viewport is inside body with closing head tag omitted', () => {
+    const code = `<!DOCTYPE html><html><head><body><meta name="viewport" content="width=device-width, initial-scale=1"></body></html>`
+    const messages = HTMLHint.verify(code, { [ruleId]: true })
+    expect(messages.length).toBe(1)
+    expect(messages[0].message).toBe(
+      '<meta name="viewport"> must be present in <head> tag.'
+    )
+  })
+
+  it('should not let a blank meta viewport in body override a valid one in head', () => {
+    const code = `<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width, initial-scale=1"></head><body><meta name="viewport" content=" "></body></html>`
+    const messages = HTMLHint.verify(code, { [ruleId]: true })
+    expect(messages.length).toBe(0)
+  })
 })
