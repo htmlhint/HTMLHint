@@ -205,6 +205,27 @@ describe('Core', () => {
       expect(messages[0].line).toBe(1)
       expect(messages[0].rule.id).toBe('attr-lowercase')
     })
+
+    it('should handle disable and enable comments on the same line', () => {
+      const code = `<!-- htmlhint-disable --><div CLASS="foo">Lorem</div><!-- htmlhint-enable -->
+<div CLASS="bar">Ipsum</div>`
+      const messages = HTMLHint.verify(code, {
+        'attr-lowercase': true,
+      })
+      // Line 1 should be disabled, line 2 should have error
+      expect(messages.length).toBe(1)
+      expect(messages[0].line).toBe(2)
+    })
+
+    it('should handle several disable-next-line comments on the same line', () => {
+      const code = `<!-- htmlhint-disable-next-line attr-lowercase --><!-- htmlhint-disable-next-line alt-require -->
+<img SRC="foo.png">`
+      const messages = HTMLHint.verify(code, {
+        'attr-lowercase': true,
+        'alt-require': true,
+      })
+      expect(messages.length).toBe(0)
+    })
   })
 
   it('Inline ruleset should not leak into later verify calls', () => {
