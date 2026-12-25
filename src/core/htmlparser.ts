@@ -82,7 +82,9 @@ export default class HTMLParser {
 
     // Do not ignore validation inside <script type="ng/template"> template
     const isMapCdataTagsRequired = () => {
-      const attrType = arrAttrs.find((attr) => attr.name === 'type') || {
+      const attrType = arrAttrs.find(
+        (attr) => attr.name.toLowerCase() === 'type'
+      ) || {
         value: '',
       }
 
@@ -319,7 +321,10 @@ export default class HTMLParser {
 
     for (let i = 0, l = arrAttrs.length; i < l; i++) {
       attr = arrAttrs[i]
+      // HTML attribute names are ASCII case insensitive, so rules look them up in
+      // lowercase. The name as written stays too, for custom rules that use it.
       mapAttrs[attr.name] = attr.value
+      mapAttrs[attr.name.toLowerCase()] = attr.value
     }
 
     return mapAttrs
