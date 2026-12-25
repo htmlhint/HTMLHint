@@ -100,4 +100,28 @@ describe('Rule: link-rel-canonical-require', () => {
     const messages = HTMLHint.verify(code, { [ruleId]: true })
     expect(messages.length).toBe(0)
   })
+
+  it('should report an error when canonical link is only inside body after head', () => {
+    const code = `<!DOCTYPE html><html><head></head><body><link rel="canonical" href="https://example.com/current-page"></body></html>`
+    const messages = HTMLHint.verify(code, { [ruleId]: true })
+    expect(messages.length).toBe(1)
+    expect(messages[0].message).toBe(
+      '<link rel="canonical"> must be present in <head> tag.'
+    )
+  })
+
+  it('should report an error when canonical link is inside body with closing head tag omitted', () => {
+    const code = `<!DOCTYPE html><html><head><body><link rel="canonical" href="https://example.com/current-page"></body></html>`
+    const messages = HTMLHint.verify(code, { [ruleId]: true })
+    expect(messages.length).toBe(1)
+    expect(messages[0].message).toBe(
+      '<link rel="canonical"> must be present in <head> tag.'
+    )
+  })
+
+  it('should not let a blank canonical link in body override a valid one in head', () => {
+    const code = `<!DOCTYPE html><html><head><link rel="canonical" href="https://example.com/current-page"></head><body><link rel="canonical" href=" "></body></html>`
+    const messages = HTMLHint.verify(code, { [ruleId]: true })
+    expect(messages.length).toBe(0)
+  })
 })
