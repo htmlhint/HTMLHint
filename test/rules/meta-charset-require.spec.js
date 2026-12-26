@@ -43,4 +43,28 @@ describe('Rule: meta-charset-require', () => {
       '<meta charset=""> must be present in <head> tag.'
     )
   })
+
+  it('should report an error when meta charset is only inside body after head', () => {
+    const code = `<!DOCTYPE html><html><head></head><body><meta charset="utf-8"></body></html>`
+    const messages = HTMLHint.verify(code, { [ruleId]: true })
+    expect(messages.length).toBe(1)
+    expect(messages[0].message).toBe(
+      '<meta charset=""> must be present in <head> tag.'
+    )
+  })
+
+  it('should report an error when meta charset is inside body with closing head tag omitted', () => {
+    const code = `<!DOCTYPE html><html><head><body><meta charset="utf-8"></body></html>`
+    const messages = HTMLHint.verify(code, { [ruleId]: true })
+    expect(messages.length).toBe(1)
+    expect(messages[0].message).toBe(
+      '<meta charset=""> must be present in <head> tag.'
+    )
+  })
+
+  it('should not let an empty meta charset in body override a valid one in head', () => {
+    const code = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body><meta charset=""></body></html>`
+    const messages = HTMLHint.verify(code, { [ruleId]: true })
+    expect(messages.length).toBe(0)
+  })
 })
