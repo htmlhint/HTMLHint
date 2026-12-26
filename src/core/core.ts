@@ -52,7 +52,9 @@ class HTMLHintCore {
             // value is 'true'
 
             ruleset[ruleId] =
-              value !== undefined && value.length > 0 ? JSON.parse(value) : true
+              value !== undefined && value.length > 0
+                ? parseInlineValue(value)
+                : true
 
             return ''
           }
@@ -190,7 +192,7 @@ class HTMLHintCore {
         }
       }
 
-      // Apply current disable state to this line (if not already set by next-line)
+      // Lines without a disable comment take the state carried over from above
       disableLine(line)
     }
 
@@ -267,6 +269,15 @@ class HTMLHintCore {
     })
 
     return arrLogs
+  }
+}
+
+// Inline values are JSON (true, false, "dash"), but strings can be unquoted
+function parseInlineValue(value: string) {
+  try {
+    return JSON.parse(value)
+  } catch {
+    return value
   }
 }
 

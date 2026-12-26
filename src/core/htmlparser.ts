@@ -82,7 +82,9 @@ export default class HTMLParser {
 
     // Do not ignore validation inside <script type="ng/template"> template
     const isMapCdataTagsRequired = () => {
-      const attrType = arrAttrs.find((attr) => attr.name === 'type') || {
+      const attrType = arrAttrs.find(
+        (attr) => attr.name.toLowerCase() === 'type'
+      ) || {
         value: '',
       }
 
@@ -214,7 +216,13 @@ export default class HTMLParser {
       }
     }
 
-    if (html.length > lastIndex) {
+    if (tagCDATA && lastCDATAIndex < html.length) {
+      // An unfinished script or style still contains CDATA at end of input.
+      saveBlock('cdata', html.slice(lastCDATAIndex), lastCDATAIndex, {
+        tagName: tagCDATA,
+        attrs: attrsCDATA,
+      })
+    } else if (html.length > lastIndex) {
       // End text
       text = html.substring(lastIndex, html.length)
       saveBlock('text', text, lastIndex)
@@ -319,7 +327,10 @@ export default class HTMLParser {
 
     for (let i = 0, l = arrAttrs.length; i < l; i++) {
       attr = arrAttrs[i]
+      // HTML attribute names are ASCII case insensitive, so rules look them up in
+      // lowercase. The name as written stays too, for custom rules that use it.
       mapAttrs[attr.name] = attr.value
+      mapAttrs[attr.name.toLowerCase()] = attr.value
     }
 
     return mapAttrs

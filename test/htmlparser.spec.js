@@ -585,6 +585,20 @@ describe('HTMLParser: Object parse', () => {
     )
   })
 
+  it('should keep script content as cdata through the end of input', (done) => {
+    const parser = new HTMLParser()
+    const arrEvents = []
+    getAllEvents(parser, arrEvents, () => {
+      expect(arrEvents[2]).toEvent('cdata', {
+        tagName: 'script',
+        raw: 'const s = "<p>&copy";',
+      })
+      expect(arrEvents[3].type).toBe('end')
+      done()
+    })
+    parser.parse('<script>const s = "<p>&copy";')
+  })
+
   it('should match cdata tag names case-insensitively', (done) => {
     const parser = new HTMLParser()
     const arrEvents = []
