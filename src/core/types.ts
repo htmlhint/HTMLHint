@@ -22,6 +22,7 @@ export interface Ruleset {
   'doctype-first'?: boolean
   'doctype-html5'?: boolean
   'empty-tag-not-self-closed'?: boolean
+  'entity-invalid'?: boolean
   'form-method-require'?: boolean
   'head-script-disabled'?: boolean | 'allow-non-blocking'
   'href-abs-or-rel'?: false | 'abs' | 'rel'
