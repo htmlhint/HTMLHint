@@ -8,6 +8,9 @@ export interface FormatOptions {
   indent?: number
 }
 
+const FRONT_MATTER =
+  /^\uFEFF?---[ \t]*\r?\n(?:[\s\S]*?\r?\n)??(?:---|\.\.\.)[ \t]*(?=\r?\n|$)/
+
 class HTMLHintCore {
   public rules: { [id: string]: Rule } = {}
   public readonly defaultRuleset: Ruleset = {
@@ -36,6 +39,8 @@ class HTMLHintCore {
     // caller's ruleset (or the shared default ruleset) on later calls
     ruleset = { ...ruleset }
 
+    html = html.replace(FRONT_MATTER, keepLineBreaks)
+
     // parse inline ruleset
     html = html.replace(
       /^\s*<!--\s*htmlhint\s+([^\r\n]+?)\s*-->/i,
@@ -60,7 +65,7 @@ class HTMLHintCore {
           }
         )
 
-        return ''
+        return keepLineBreaks(all)
       }
     )
 
@@ -273,6 +278,10 @@ function parseInlineValue(value: string) {
   } catch {
     return value
   }
+}
+
+function keepLineBreaks(text: string) {
+  return text.replace(/[^\r\n]+/g, '')
 }
 
 // repeat string
