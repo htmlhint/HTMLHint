@@ -6,6 +6,23 @@ const ruleOptions = {}
 ruleOptions[ruleId] = true
 
 describe(`Rules: ${ruleId}`, () => {
+  it('uses the configured order instead of the default order', () => {
+    const options = { [ruleId]: ['id', 'class'] }
+    const code = '<div id="test" class="class"></div>'
+
+    expect(HTMLHint.verify(code, options)).toHaveLength(0)
+    expect(HTMLHint.verify(code, ruleOptions)).toHaveLength(1)
+  })
+
+  it('sorts configured data attributes before unlisted attributes', () => {
+    const options = { [ruleId]: ['data-z'] }
+    const code = '<div data-z="z" data-a="a" title="test"></div>'
+    const messages = HTMLHint.verify(code, options)
+
+    expect(messages).toHaveLength(1)
+    expect(messages[0].message).toContain('["data-z","title","data-a"]')
+  })
+
   it('Unsorted defined attributes should throw error', () => {
     const code = '<div id="test" class="class" title="title"></div>'
 
