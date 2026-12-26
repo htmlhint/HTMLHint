@@ -33,6 +33,20 @@ Finally, rules can be specified inline directly in the HTML document:
 </html>
 ```
 
+## Front Matter
+
+YAML front matter at the start of a file is not linted:
+
+<!-- prettier-ignore -->
+```html
+---
+title: My page
+---
+<!DOCTYPE html>
+```
+
+It has to begin on the first line, and it ends with a line of three dashes or three dots. An inline ruleset can follow it.
+
 ## Disabling Rules Inline
 
 You can disable specific rules or all rules for specific lines in your HTML using HTML comments. This is useful when you need to temporarily disable linting for a particular section of code.

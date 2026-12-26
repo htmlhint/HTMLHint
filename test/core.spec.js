@@ -74,6 +74,90 @@ describe('Core', () => {
     }
   )
 
+  it('Inline ruleset after blank lines should keep the line numbers', () => {
+    const code = '\n\n<!-- htmlhint alt-require:true -->\n<img src="a.png">'
+    const messages = HTMLHint.verify(code, { 'tag-pair': true })
+
+    expect(messages.map(({ rule, line }) => [rule.id, line])).toEqual([
+      ['alt-require', 4],
+    ])
+  })
+
+  describe('YAML front matter', () => {
+    const ruleset = {
+      'alt-require': true,
+      'doctype-first': true,
+      'space-tab-mixed-disabled': 'tab',
+      'spec-char-escape': true,
+    }
+    const verify = (code) =>
+      HTMLHint.verify(code, ruleset).map(({ rule, line }) => [rule.id, line])
+
+    it('should not be linted', () => {
+      const code = [
+        '---',
+        'title: 1 < 2 & "<img>"',
+        'tags:',
+        '  - html',
+        '---',
+        '<!DOCTYPE html>',
+        '<html></html>',
+      ].join('\n')
+
+      expect(verify(code)).toEqual([])
+    })
+
+    it.each([
+      ['LF', '---\ntitle: a < b\n---\n', 4],
+      ['CRLF', '---\r\ntitle: a < b\r\n---\r\n', 4],
+      ['a byte order mark', '\uFEFF---\ntitle: a < b\n---\n', 4],
+      ['spaces after the dashes', '--- \ntitle: a < b\n---\t\n', 4],
+      ['three dots at the end', '---\ntitle: a < b\n...\n', 4],
+      ['dashes in a value', '---\ntitle: a < b ---\n---\n', 4],
+      ['a longer row of dashes', '---\ntitle: a < b\n----\n---\n', 5],
+      ['no content', '---\n---\n', 3],
+    ])('should keep the line numbers with %s', (_, frontMatter, line) => {
+      expect(verify(`${frontMatter}<!DOCTYPE html><img src="a.png">`)).toEqual([
+        ['alt-require', line],
+      ])
+    })
+
+    it('should end at the first closing line', () => {
+      const code =
+        '---\ntitle: a\n---\n<!DOCTYPE html>\n<p>a < b</p>\n---\n<p></p>'
+
+      expect(verify(code)).toEqual([['spec-char-escape', 5]])
+    })
+
+    it('can be the whole file', () => {
+      expect(verify('---\ntitle: a < b\n---')).toEqual([['doctype-first', 3]])
+    })
+
+    it('should allow an inline ruleset after it', () => {
+      const code =
+        '---\ntitle: a < b\n---\n<!-- htmlhint alt-require:false,src-not-empty:true -->\n<!DOCTYPE html>\n<img src="">'
+
+      expect(verify(code)).toEqual([['src-not-empty', 6]])
+    })
+
+    it('should keep the lines of disable comments', () => {
+      const code =
+        '---\ntitle: a\n---\n<!DOCTYPE html>\n<!-- htmlhint-disable-next-line -->\n<img src="a.png">\n<img src="b.png">'
+
+      expect(verify(code)).toEqual([['alt-require', 7]])
+    })
+
+    it.each([
+      ['is not closed', '---\na < b\n'],
+      ['is not at the start', '<!DOCTYPE html>\n---\na < b\n---\n'],
+      ['has text after the dashes', '--- a\na < b\n---\n'],
+      ['has four dashes', '----\na < b\n----\n'],
+    ])('should still lint a block that %s', (_, code) => {
+      const ids = verify(code).map(([id]) => id)
+      expect(ids).toContain('spec-char-escape')
+    })
+  })
+
   it('Show formatted result should not result in an error', () => {
     const code =
       'tttttttttttttttttttttttttttttttttttt<div>中文<img src="test.gif" />tttttttttttttttttttttttttttttttttttttttttttttt'
