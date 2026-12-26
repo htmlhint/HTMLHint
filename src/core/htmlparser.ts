@@ -199,6 +199,15 @@ export default class HTMLParser {
               attrsCDATA = arrAttrs.concat()
               arrCDATA = []
               lastCDATAIndex = lastIndex
+
+              // Only the end tag closes a script or style, and a `<!` in the
+              // code must not hide it
+              const regEnd = new RegExp(`</${tagName}\\s*>`, 'gi')
+              regEnd.lastIndex = lastIndex
+              const endMatch = regEnd.exec(html)
+              if (endMatch) {
+                regTag.lastIndex = endMatch.index
+              }
             }
           } else {
             // If a miss match occurs, the current content is matched to text
