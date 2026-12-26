@@ -14,7 +14,7 @@ export default {
       for (let i = 0, l = attrs.length; i < l; i++) {
         attr = attrs[i]
 
-        if (attr.name === 'href') {
+        if (attr.name.toLowerCase() === 'href') {
           if (
             (hrefMode === 'absolute' && /^\w+?:/.test(attr.value) === false) ||
             (hrefMode === 'relative' &&
