@@ -255,4 +255,26 @@ describe('Core', () => {
     const messages = HTMLHint.verify('<img src="a.png">')
     expect(messages.filter((m) => m.rule.id === 'alt-require').length).toBe(0)
   })
+
+  it.each([
+    ['the given filepath', ['pages/index.html'], 'pages/index.html'],
+    ['an empty string by default', [], ''],
+  ])('should pass %s to rules in the start event', (_, args, expected) => {
+    const id = 'filepath-test'
+    const filepaths = []
+    HTMLHint.addRule({
+      id,
+      description: 'Records the filepath of the start event',
+      init(parser) {
+        parser.addListener('start', (event) => filepaths.push(event.filepath))
+      },
+    })
+
+    try {
+      HTMLHint.verify('<p></p>', { [id]: true }, ...args)
+    } finally {
+      delete HTMLHint.rules[id]
+    }
+    expect(filepaths).toEqual([expected])
+  })
 })

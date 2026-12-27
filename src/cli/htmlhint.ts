@@ -521,7 +521,7 @@ function hintFile(filepath: string, ruleset?: Ruleset) {
     // ignore
   }
 
-  return HTMLHint.verify(content, ruleset)
+  return HTMLHint.verify(content, ruleset, filepath)
 }
 
 // hint stdin
@@ -554,7 +554,7 @@ function hintUrl(
   fetch(url).then((response) => {
     if (response.ok) {
       response.text().then((body) => {
-        const messages = HTMLHint.verify(body, ruleset)
+        const messages = HTMLHint.verify(body, ruleset, url)
         callback(messages)
       }, errorFn)
     } else {
