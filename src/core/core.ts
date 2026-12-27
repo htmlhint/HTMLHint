@@ -193,8 +193,11 @@ class HTMLHintCore {
               const rules = commentOnLine.rulesStr
                 .split(/\s+/)
                 .filter((r) => r.length > 0)
-              currentDisabledRules = new Set(rules)
-              isAllDisabled = false
+              // What earlier comments disabled stays disabled until re-enabled
+              currentDisabledRules = new Set([
+                ...(currentDisabledRules ?? []),
+                ...rules,
+              ])
             } else {
               // All rules disabled
               currentDisabledRules = null
