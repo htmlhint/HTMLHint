@@ -102,7 +102,7 @@ class HTMLHintCore {
     // The spaces around the rules are trimmed in code, as matching them here
     // makes the regular expression slow on long runs of spaces
     const regComment =
-      /<!--\s*htmlhint-(disable|enable)(?:-next-line)?(?:\s([^<>]*))?-->/gi
+      /<!--\s*htmlhint-(disable|enable)(-next-line)?(?:\s([^<>]*))?-->/gi
 
     // Find all disable/enable comments and their positions
     const comments: Array<{
@@ -114,7 +114,7 @@ class HTMLHintCore {
 
     let match: RegExpExecArray | null
     while ((match = regComment.exec(html)) !== null) {
-      const rulesStr = match[2]?.trim()
+      const rulesStr = match[3]?.trim()
       if (rulesStr && /[\r\n]/.test(rulesStr)) {
         // The rules must be on a single line
         continue
@@ -124,7 +124,7 @@ class HTMLHintCore {
       const beforeMatch = html.substring(0, match.index)
       const lineNumber = beforeMatch.split(/\r?\n/).length
       const command = match[1].toLowerCase()
-      const isNextLine = match[0].includes('-next-line')
+      const isNextLine = match[2] !== undefined
 
       comments.push({
         line: lineNumber,
