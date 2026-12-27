@@ -277,4 +277,41 @@ describe('Core', () => {
     }
     expect(filepaths).toEqual([expected])
   })
+
+  it.each([
+    ['ruleset', '<!-- htmlhint '],
+    ['disable', '<!-- htmlhint-disable '],
+  ])('should handle an unclosed %s comment in linear time', (_, comment) => {
+    const code = comment + ' '.repeat(5000)
+    const start = Date.now()
+    HTMLHint.verify(code, { 'alt-require': true })
+    // Backtracking over the spaces takes more than 10 seconds
+    expect(Date.now() - start).toBeLessThan(1000)
+  })
+
+  it.each([
+    ['extra spaces', '<!--  htmlhint   alt-require:true   -->'],
+    ['line breaks around the rules', '<!-- htmlhint\nalt-require:true\n-->'],
+  ])('should parse an inline ruleset with %s', (_, comment) => {
+    const messages = HTMLHint.verify(`${comment}<img src="a.png">`, {
+      'alt-require': false,
+    })
+    expect(messages.length).toBe(1)
+  })
+
+  it('should not read past the end of an empty htmlhint comment', () => {
+    const code = '<!-- htmlhint --><img src="a.png"><!-- end -->'
+    const messages = HTMLHint.verify(code, { 'alt-require': true })
+    expect(messages.length).toBe(1)
+  })
+
+  it.each([
+    ['extra spaces', '<!--  htmlhint-disable   alt-require   -->'],
+    ['line breaks', '<!-- htmlhint-disable\nalt-require\n-->\n'],
+  ])('should parse a disable comment with %s', (_, comment) => {
+    const messages = HTMLHint.verify(`${comment}\n<img src="a.png">`, {
+      'alt-require': true,
+    })
+    expect(messages.length).toBe(0)
+  })
 })
