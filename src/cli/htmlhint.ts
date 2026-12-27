@@ -554,7 +554,7 @@ function hintUrl(
   fetch(url).then((response) => {
     if (response.ok) {
       response.text().then((body) => {
-        const messages = HTMLHint.verify(body, ruleset)
+        const messages = HTMLHint.verify(body, ruleset, url)
         callback(messages)
       }, errorFn)
     } else {
