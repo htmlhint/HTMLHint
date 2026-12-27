@@ -37,7 +37,12 @@ Options are:
 
 CLI flags: `--ignore, -i`
 
-A list of patterns of files or folders to ignore. For example, `--ignore="**/folder/**,**/folder_two/**"`
+A comma-separated list of glob patterns for files or folders to ignore. For example, `--ignore="**/folder/**,**/folder_two/**"`
+
+- Relative patterns match paths from the directory where you run HTMLHint, and also from the folder being linted.
+- A pattern that ends in `/`, such as `src/vendor/`, ignores everything inside that folder.
+- Spaces around the commas are ignored.
+- Files in `node_modules` are always ignored.
 
 ## `rulesdir`
 
@@ -111,7 +116,7 @@ When specifying a directory, HTMLHint will:
 
 1. Recursively search for all `.js` files in the directory
 2. Load each file as a custom rule module
-3. Skip any files that fail to load (errors are silently ignored)
+3. Warn on stderr about files that fail to load and continue loading the remaining rules
 
 This makes it easy to organize multiple custom rules in a single directory structure.
 

@@ -3,6 +3,11 @@ name: Pull Request Labeler
 
 on:
   workflow_dispatch:
+    inputs:
+      pr-number:
+        description: 'Pull request number(s) to label (one per line)'
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -12,8 +17,10 @@ jobs:
     permissions:
       contents: read # for actions/labeler to determine modified files
       pull-requests: write # for actions/labeler to add labels to PRs
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
+    timeout-minutes: 5
     steps:
       - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
         with:
           repo-token: '${{ secrets.GITHUB_TOKEN }}'
+          pr-number: ${{ inputs.pr-number }}

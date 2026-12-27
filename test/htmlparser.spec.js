@@ -584,6 +584,55 @@ describe('HTMLParser: Object parse', () => {
       '<style type="text/css">body{font-size:12px;\r\nbackground-color:green;}</style>'
     )
   })
+
+  it('should keep script content as cdata through the end of input', (done) => {
+    const parser = new HTMLParser()
+    const arrEvents = []
+    getAllEvents(parser, arrEvents, () => {
+      expect(arrEvents[2]).toEvent('cdata', {
+        tagName: 'script',
+        raw: 'const s = "<p>&copy";',
+      })
+      expect(arrEvents[3].type).toBe('end')
+      done()
+    })
+    parser.parse('<script>const s = "<p>&copy";')
+  })
+
+  it('should match cdata tag names case-insensitively', (done) => {
+    const parser = new HTMLParser()
+    const arrEvents = []
+    getAllEvents(parser, arrEvents, () => {
+      expect(arrEvents[1]).toEvent('tagstart', { tagName: 'SCRIPT' })
+      expect(arrEvents[2]).toEvent('cdata', {
+        tagName: 'SCRIPT',
+        raw: 'var a = "<div>";',
+      })
+      expect(arrEvents[3]).toEvent('tagend', { tagName: 'Script' })
+      expect(arrEvents[4]).toEvent('tagstart', { tagName: 'p' })
+      done()
+    })
+    parser.parse('<SCRIPT>var a = "<div>";</Script><p>')
+  })
+
+  it('should end cdata at the end tag when the code contains "<!"', () => {
+    const codes = [
+      'if (a<!b) { c() }',
+      's = "<!--"',
+      '<!-- a -->',
+      '<!--\na()\n//-->',
+    ]
+    codes.forEach((code) => {
+      const parser = new HTMLParser()
+      const arrEvents = []
+      getAllEvents(parser, arrEvents, () => {})
+      parser.parse(`<script>${code}</script><p>a</p><!-- b -->`)
+      expect(arrEvents[2]).toEvent('cdata', { tagName: 'script', raw: code })
+      expect(arrEvents[3]).toEvent('tagend', { tagName: 'script' })
+      expect(arrEvents[4]).toEvent('tagstart', { tagName: 'p' })
+      expect(arrEvents[7]).toEvent('comment', { content: ' b ' })
+    })
+  })
 })
 
 describe('HTMLParser: Case parse', () => {

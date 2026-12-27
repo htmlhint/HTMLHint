@@ -36,6 +36,10 @@ class HTMLHintCore {
       ruleset = this.defaultRuleset
     }
 
+    // Copy the ruleset so inline <!-- htmlhint --> rules don't leak into the
+    // caller's ruleset (or the shared default ruleset) on later calls
+    ruleset = { ...ruleset }
+
     // parse inline ruleset
     html = html.replace(
       /^\s*<!--\s*htmlhint\s+([^\r\n]+?)\s*-->/i,
@@ -52,7 +56,9 @@ class HTMLHintCore {
             // value is 'true'
 
             ruleset[ruleId] =
-              value !== undefined && value.length > 0 ? JSON.parse(value) : true
+              value !== undefined && value.length > 0
+                ? parseInlineValue(value)
+                : true
 
             return ''
           }
@@ -87,7 +93,7 @@ class HTMLHintCore {
     const disabledRulesMap: DisabledRulesMap = {}
     const lines = html.split(/\r?\n/)
     const regComment =
-      /<!--\s*htmlhint-(disable|enable)(?:-next-line)?(?:\s+([^\r\n]+?))?\s*-->/gi
+      /<!--\s*htmlhint-(disable|enable)(?:-next-line)?(?:\s+([^\r\n>]+?))?\s*-->/gi
 
     // Find all disable/enable comments and their positions
     const comments: Array<{
@@ -118,12 +124,31 @@ class HTMLHintCore {
     let currentDisabledRules: Set<string> | null = null
     let isAllDisabled = false
 
+    const disableLine = (line: number) => {
+      if (currentDisabledRules !== null || isAllDisabled) {
+        if (!disabledRulesMap[line]) {
+          disabledRulesMap[line] = {}
+        }
+        // Don't override if already set by next-line comment
+        if (isAllDisabled && disabledRulesMap[line].all !== true) {
+          disabledRulesMap[line].all = true
+        } else if (currentDisabledRules) {
+          if (!disabledRulesMap[line].rules) {
+            disabledRulesMap[line].rules = new Set()
+          }
+          currentDisabledRules.forEach((r) =>
+            disabledRulesMap[line].rules!.add(r)
+          )
+        }
+      }
+    }
+
     for (let i = 0; i < lines.length; i++) {
       const line = i + 1
 
-      // Check if there's a comment on this line
-      const commentOnLine = comments.find((c) => c.line === line)
-      if (commentOnLine) {
+      // Check the comments on this line
+      const commentsOnLine = comments.filter((c) => c.line === line)
+      for (const commentOnLine of commentsOnLine) {
         if (commentOnLine.command === 'disable') {
           if (commentOnLine.isNextLine) {
             // htmlhint-disable-next-line
@@ -161,6 +186,8 @@ class HTMLHintCore {
               currentDisabledRules = null
               isAllDisabled = true
             }
+            // A later comment on this line can enable the rules again
+            disableLine(line)
           }
         } else if (commentOnLine.command === 'enable') {
           // htmlhint-enable
@@ -169,23 +196,8 @@ class HTMLHintCore {
         }
       }
 
-      // Apply current disable state to this line (if not already set by next-line)
-      if (currentDisabledRules !== null || isAllDisabled) {
-        if (!disabledRulesMap[line]) {
-          disabledRulesMap[line] = {}
-        }
-        // Don't override if already set by next-line comment
-        if (isAllDisabled && disabledRulesMap[line].all !== true) {
-          disabledRulesMap[line].all = true
-        } else if (currentDisabledRules) {
-          if (!disabledRulesMap[line].rules) {
-            disabledRulesMap[line].rules = new Set()
-          }
-          currentDisabledRules.forEach((r) =>
-            disabledRulesMap[line].rules!.add(r)
-          )
-        }
-      }
+      // Lines without a disable comment take the state carried over from above
+      disableLine(line)
     }
 
     return disabledRulesMap
@@ -261,6 +273,15 @@ class HTMLHintCore {
     })
 
     return arrLogs
+  }
+}
+
+// Inline values are JSON (true, false, "dash"), but strings can be unquoted
+function parseInlineValue(value: string) {
+  try {
+    return JSON.parse(value)
+  } catch {
+    return value
   }
 }
 

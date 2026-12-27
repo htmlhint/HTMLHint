@@ -1,4 +1,4 @@
-# labels auto assigned to PR, keep in sync with labels.yml
+# labels auto assigned to PRs (labels must exist in the repo)
 test:
   - changed-files:
       - any-glob-to-any-file:

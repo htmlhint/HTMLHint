@@ -1,3 +1,5 @@
+import { statSync } from 'fs'
+import { hasMagic } from 'glob'
 import isGlob = require('is-glob')
 
 export function parseGlob(target: string): {
@@ -10,27 +12,24 @@ export function parseGlob(target: string): {
     basename: string
   }
 } {
-  const recursiveTokenIndex = Math.max(
-    target.indexOf('**/'),
-    target.indexOf('**\\')
-  )
-  const lastSlashIndex = Math.max(
-    target.lastIndexOf('/'),
-    target.lastIndexOf('\\')
-  )
-  const baseGlobSepIndex =
-    recursiveTokenIndex >= 0 ? recursiveTokenIndex : Math.max(lastSlashIndex, 0)
+  const segments = target.split(/[/\\]/)
+  const basename = segments.pop()!
+  const firstGlob = segments.findIndex((segment, index) => {
+    if (!hasMagic(segment, { magicalBraces: true })) return false
+
+    // Keep real directories such as pages/[slug] in the literal search base.
+    const directory = segments.slice(0, index + 1).join('/')
+    return !statSync(directory, { throwIfNoEntry: false })?.isDirectory()
+  })
+  const directories = firstGlob === -1 ? segments : segments.slice(0, firstGlob)
+  const base = directories.join('/')
 
   return {
-    base: target.substring(0, baseGlobSepIndex).replace(/[/\\]$/, '') || '.',
-    glob: target.substring(baseGlobSepIndex).replace(/^[/\\]/, ''),
+    base: base || (target.startsWith('/') ? '/' : '.'),
+    glob: target.slice(base.length).replace(/^[/\\]/, ''),
     is: {
-      glob: isGlob(target),
+      glob: firstGlob !== -1 || isGlob(target),
     },
-    path: {
-      basename: target
-        .substring(Math.max(lastSlashIndex, 0))
-        .replace(/^[/\\]/, ''),
-    },
+    path: { basename },
   }
 }

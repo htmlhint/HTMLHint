@@ -84,12 +84,14 @@ export default class HTMLParser {
 
     // Do not ignore validation inside <script type="ng/template"> template
     const isMapCdataTagsRequired = () => {
-      const attrType = arrAttrs.find((attr) => attr.name === 'type') || {
+      const attrType = arrAttrs.find(
+        (attr) => attr.name.toLowerCase() === 'type'
+      ) || {
         value: '',
       }
 
       return (
-        mapCdataTags[tagName] &&
+        mapCdataTags[tagName.toLowerCase()] &&
         attrType.value.indexOf('text/ng-template') === -1
       )
     }
@@ -133,7 +135,7 @@ export default class HTMLParser {
       lastIndex = regTag.lastIndex
 
       if ((tagName = match[1])) {
-        if (tagCDATA && tagName === tagCDATA) {
+        if (tagCDATA && tagName.toLowerCase() === tagCDATA.toLowerCase()) {
           // Output CDATA before closing the label
           text = arrCDATA.join('')
           saveBlock('cdata', text, lastCDATAIndex, {
@@ -201,6 +203,15 @@ export default class HTMLParser {
               attrsCDATA = arrAttrs.concat()
               arrCDATA = []
               lastCDATAIndex = lastIndex
+
+              // Only the end tag closes a script or style, and a `<!` in the
+              // code must not hide it
+              const regEnd = new RegExp(`</${tagName}\\s*>`, 'gi')
+              regEnd.lastIndex = lastIndex
+              const endMatch = regEnd.exec(html)
+              if (endMatch) {
+                regTag.lastIndex = endMatch.index
+              }
             }
           } else {
             // If a miss match occurs, the current content is matched to text
@@ -216,7 +227,13 @@ export default class HTMLParser {
       }
     }
 
-    if (html.length > lastIndex) {
+    if (tagCDATA && lastCDATAIndex < html.length) {
+      // An unfinished script or style still contains CDATA at end of input.
+      saveBlock('cdata', html.slice(lastCDATAIndex), lastCDATAIndex, {
+        tagName: tagCDATA,
+        attrs: attrsCDATA,
+      })
+    } else if (html.length > lastIndex) {
       // End text
       text = html.substring(lastIndex, html.length)
       saveBlock('text', text, lastIndex)
@@ -321,7 +338,10 @@ export default class HTMLParser {
 
     for (let i = 0, l = arrAttrs.length; i < l; i++) {
       attr = arrAttrs[i]
+      // HTML attribute names are ASCII case insensitive, so rules look them up in
+      // lowercase. The name as written stays too, for custom rules that use it.
       mapAttrs[attr.name] = attr.value
+      mapAttrs[attr.name.toLowerCase()] = attr.value
     }
 
     return mapAttrs

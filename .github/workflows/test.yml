@@ -10,12 +10,17 @@ on:
       - '**/*.md'
       - '**/*.mdx'
 
+concurrency:
+  group: test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
     steps:
       - name: ⬇️ Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,51 +28,47 @@ jobs:
           persist-credentials: false
 
       - name: ⎔ Setup node
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           cache: npm
 
       - name: 📥 Download deps
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       - name: 🧪 Run lint
         run: npm run lint
 
   build:
-    permissions:
-      actions: write # for styfle/cancel-workflow-action to cancel/stop running workflows
-      contents: read # for actions/checkout to fetch code
     runs-on: ${{ matrix.os }}
     needs: lint
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         node:
-          - 20
           - 22
           - 24
           - 26
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest]
+        include:
+          # Windows runners are slower, so cover them on the active LTS only
+          - node: 24
+            os: windows-latest
 
     steps:
-      - name: 🛑 Cancel Previous Runs
-        uses: styfle/cancel-workflow-action@d07a454dad7609a92316b57b23c9ccfd4f59af66 # 0.13.1
-        with:
-          access_token: ${{ secrets.GITHUB_TOKEN }}
-
       - name: ⬇️ Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
       - name: ⎔ Setup node ${{ matrix.node }}
-        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
           cache: npm
 
       - name: 📥 Download deps
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       - name: 🏗 Build
         run: npm run build
@@ -76,9 +77,5 @@ jobs:
         run: git diff --exit-code
 
       - name: Run tests
-        if: matrix.os != 'ubuntu-latest'
-        uses: nick-invision/retry@ad984534de44a9489a53aefd81eb77f87c70dc60 # v4.0.0
-        with:
-          timeout_minutes: 20
-          max_attempts: 3
-          command: npm run test
+        run: npm run test
+        timeout-minutes: 10

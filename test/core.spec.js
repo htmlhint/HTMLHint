@@ -60,6 +60,20 @@ describe('Core', () => {
     expect(messages.length).toBe(0)
   })
 
+  it.each(['underline', '"underline"'])(
+    'Inline ruleset should accept the string value %s',
+    (value) => {
+      const code = `<!-- htmlhint tag-pair,id-class-value:${value} -->\r\n<div id="fooBar"><p></div>`
+      const messages = HTMLHint.verify(code, { 'tag-pair': false })
+
+      expect(messages.map(({ rule, line }) => [rule.id, line])).toEqual([
+        ['id-class-value', 2],
+        ['tag-pair', 2],
+      ])
+      expect(messages[0].message).toContain('split by an underscore')
+    }
+  )
+
   it('Show formatted result should not result in an error', () => {
     const code =
       'tttttttttttttttttttttttttttttttttttt<div>中文<img src="test.gif" />tttttttttttttttttttttttttttttttttttttttttttttt'
@@ -205,5 +219,40 @@ describe('Core', () => {
       expect(messages[0].line).toBe(1)
       expect(messages[0].rule.id).toBe('attr-lowercase')
     })
+
+    it('should handle disable and enable comments on the same line', () => {
+      const code = `<!-- htmlhint-disable --><div CLASS="foo">Lorem</div><!-- htmlhint-enable -->
+<div CLASS="bar">Ipsum</div>`
+      const messages = HTMLHint.verify(code, {
+        'attr-lowercase': true,
+      })
+      // Line 1 should be disabled, line 2 should have error
+      expect(messages.length).toBe(1)
+      expect(messages[0].line).toBe(2)
+      expect(messages[0].rule.id).toBe('attr-lowercase')
+    })
+
+    it('should handle several disable-next-line comments on the same line', () => {
+      const code = `<!-- htmlhint-disable-next-line attr-lowercase --><!-- htmlhint-disable-next-line alt-require -->
+<img SRC="foo.png">`
+      const messages = HTMLHint.verify(code, {
+        'attr-lowercase': true,
+        'alt-require': true,
+      })
+      expect(messages.length).toBe(0)
+    })
+  })
+
+  it('Inline ruleset should not leak into later verify calls', () => {
+    const ruleset = { 'tag-pair': true }
+    HTMLHint.verify(
+      '<!-- htmlhint alt-require:true --><img src="a.png">',
+      ruleset
+    )
+    expect(ruleset).toEqual({ 'tag-pair': true })
+
+    HTMLHint.verify('<!-- htmlhint alt-require:true --><img src="a.png">')
+    const messages = HTMLHint.verify('<img src="a.png">')
+    expect(messages.filter((m) => m.rule.id === 'alt-require').length).toBe(0)
   })
 })
