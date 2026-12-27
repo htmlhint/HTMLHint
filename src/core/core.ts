@@ -41,9 +41,16 @@ class HTMLHintCore {
     ruleset = { ...ruleset }
 
     // parse inline ruleset
+    // The spaces around the rules are trimmed in code, as matching them here
+    // makes the regular expression slow on long runs of spaces
     html = html.replace(
-      /^\s*<!--\s*htmlhint\s+([^\r\n]+?)\s*-->/i,
-      (all, strRuleset: string) => {
+      /^\s*<!--\s*htmlhint\s([\s\S]*?)-->/i,
+      (all, content: string) => {
+        const strRuleset = content.trim()
+        if (strRuleset === '' || /[\r\n]/.test(strRuleset)) {
+          return all
+        }
+
         // For example:
         // all is '<!-- htmlhint alt-require:true-->'
         // strRuleset is 'alt-require:true'
@@ -92,8 +99,10 @@ class HTMLHintCore {
   private parseDisableComments(html: string): DisabledRulesMap {
     const disabledRulesMap: DisabledRulesMap = {}
     const lines = html.split(/\r?\n/)
+    // The spaces around the rules are trimmed in code, as matching them here
+    // makes the regular expression slow on long runs of spaces
     const regComment =
-      /<!--\s*htmlhint-(disable|enable)(?:-next-line)?(?:\s+([^\r\n>]+?))?\s*-->/gi
+      /<!--\s*htmlhint-(disable|enable)(?:-next-line)?(?:\s([^<>]*))?-->/gi
 
     // Find all disable/enable comments and their positions
     const comments: Array<{
@@ -105,12 +114,17 @@ class HTMLHintCore {
 
     let match: RegExpExecArray | null
     while ((match = regComment.exec(html)) !== null) {
+      const rulesStr = match[2]?.trim()
+      if (rulesStr && /[\r\n]/.test(rulesStr)) {
+        // The rules must be on a single line
+        continue
+      }
+
       // Calculate line number from match position
       const beforeMatch = html.substring(0, match.index)
       const lineNumber = beforeMatch.split(/\r?\n/).length
       const command = match[1].toLowerCase()
       const isNextLine = match[0].includes('-next-line')
-      const rulesStr = match[2]?.trim()
 
       comments.push({
         line: lineNumber,
