@@ -135,6 +135,7 @@ An example configuration file (with all rules disabled):
   "meta-charset-require": false,
   "meta-description-require": false,
   "meta-viewport-require": false,
+  "mixed-content-disabled": false,
   "script-disabled": false,
   "space-tab-mixed-disabled": false,
   "spec-char-escape": false,

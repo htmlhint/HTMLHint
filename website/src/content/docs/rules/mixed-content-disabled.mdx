@@ -1,0 +1,57 @@
+---
+id: mixed-content-disabled
+title: mixed-content-disabled
+description: Disallows loading images, scripts, stylesheets, and other resources over insecure HTTP.
+pagefind: false
+sidebar:
+  badge: New
+  hidden: true
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+Resources such as images, scripts, and stylesheets must not be loaded from `http://` URLs.
+
+Level: <Badge text="Error" variant="danger" />
+
+## Config value
+
+- `true` enables the rule.
+- `false` disables the rule (default).
+
+### The following patterns are **not** considered rule violations
+
+```html
+<img src="https://example.com/photo.png" alt="Photo" />
+<script src="/app.js"></script>
+<link rel="canonical" href="http://example.com/" />
+<a href="http://example.com/">Example</a>
+<script src="http://localhost:3000/app.js"></script>
+```
+
+### The following patterns are considered violations
+
+```html
+<img src="http://example.com/photo.png" alt="Photo" />
+<img srcset="small.png 1x, http://example.com/big.png 2x" alt="Photo" />
+<script src="http://example.com/app.js"></script>
+<link rel="stylesheet" href="http://example.com/style.css" />
+<iframe src="http://example.com/"></iframe>
+```
+
+## Why this rule is important
+
+When a page is served over HTTPS, a resource requested over HTTP is [mixed content](https://developer.mozilla.org/en-US/docs/Web/Security/Mixed_content). Browsers block requests for scripts, stylesheets, and iframes. Depending on the element, they block images, audio, and video too, or request them over HTTPS instead, which fails if the other server does not support it.
+
+## Checked attributes
+
+- `src` of `<audio>`, `<embed>`, `<frame>`, `<iframe>`, `<img>`, `<input type="image">`, `<script>`, `<source>`, `<track>`, and `<video>`
+- `srcset` of `<img>` and `<source>`
+- `data-src` of `<img>`, which lazy loading scripts commonly use
+- `poster` of `<video>`
+- `data` of `<object>`
+- `href` and `xlink:href` of the SVG `<image>` element
+- `imagesrcset` of `<link rel="preload" as="image">`
+- `href` of `<link>` when `rel` includes `apple-touch-icon`, `icon`, `manifest`, `modulepreload`, `prefetch`, `preload`, or `stylesheet`
+
+URLs are checked as written, so character references in them are not decoded. URLs in inline styles and scripts are not checked. `localhost`, `127.*.*.*`, and `[::1]` are allowed, because browsers trust resources from the local machine.
