@@ -14,6 +14,8 @@ export default {
     const onTagStart: Listener = (event) => {
       const tagName = event.tagName.toLowerCase()
       if (tagName === 'head') {
+        // Browsers ignore a second <head> start tag
+        if (headSeen) return
         headSeen = true
         inHead = true
         headEvent = event

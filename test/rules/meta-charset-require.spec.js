@@ -67,4 +67,13 @@ describe('Rule: meta-charset-require', () => {
     const messages = HTMLHint.verify(code, { [ruleId]: true })
     expect(messages.length).toBe(0)
   })
+
+  it('should ignore a stray second <head> tag inside body', () => {
+    const code = `<!DOCTYPE html><html><head></head><body><head><meta charset="utf-8"></head></body></html>`
+    const messages = HTMLHint.verify(code, { [ruleId]: true })
+    expect(messages.length).toBe(1)
+    expect(messages[0].message).toBe(
+      '<meta charset=""> must be present in <head> tag.'
+    )
+  })
 })
