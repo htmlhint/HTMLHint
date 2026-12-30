@@ -71,6 +71,25 @@ describe(`Rules: ${ruleId}`, () => {
     expect(messages.length).toBe(0)
   })
 
+  it.each([
+    ['one lowercase letter', 'a', 0],
+    ['digits and capital letters', 'a1B2CD', 0],
+    ['a capital letter at the start', 'Abc', 1],
+    ['a digit at the start', '1abc', 1],
+  ])('Hump style value with %s', (_, value, count) => {
+    const messages = HTMLHint.verify(`<div id="${value}">`, ruleOptionsHump)
+    expect(messages.length).toBe(count)
+  })
+
+  it('Id with many capital letters should be checked for hump style in linear time', () => {
+    const code = `<div id="a${'B'.repeat(31)}-c">`
+    const start = Date.now()
+    const messages = HTMLHint.verify(code, ruleOptionsHump)
+    // Trying every way to split the letters takes more than 10 seconds
+    expect(Date.now() - start).toBeLessThan(1000)
+    expect(messages.length).toBe(1)
+  })
+
   it('Id and class value be not meet regexp should result in an error', () => {
     const code = '<div id="aa-bb" class="ccc-ddd">'
     const messages = HTMLHint.verify(code, ruleOptionsReg)
