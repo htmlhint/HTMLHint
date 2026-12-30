@@ -28,6 +28,8 @@ export default {
         'unhandledrejection,unload,volumechange,waiting,webkitanimationend,webkitanimationiteration,' +
         'webkitanimationstart,webkitfullscreenchange,webkitfullscreenerror,webkittransitionend,wheel'
     )
+    // Attributes with a URL that browsers can run as a script
+    const mapUrlAttrs = parser.makeMap('action,formaction,href,src,xlink:href')
 
     parser.addListener('tagstart', (event) => {
       const attrs = event.attrs
@@ -47,7 +49,7 @@ export default {
             this,
             attr.raw
           )
-        } else if (attrName === 'src' || attrName === 'href') {
+        } else if (mapUrlAttrs[attrName] === true) {
           if (/^\s*javascript:/i.test(attr.value)) {
             reporter.warn(
               `Inline script [ ${attr.raw} ] cannot be used.`,
