@@ -100,4 +100,18 @@ describe(`Rules: ${ruleId}`, () => {
       expect(messages[0]).toMatchObject({ line: 2, col: 4 })
     }
   )
+
+  it('Tags in the content of a textarea should not result in an error', () => {
+    const code = '<textarea><p>a > b</p></textarea>'
+    const messages = HTMLHint.verify(code, ruleOptions)
+    expect(messages.length).toBe(0)
+  })
+
+  it('Unterminated references in a textarea should result in an error', () => {
+    const code = '<textarea><p>&copy 2026</p></textarea><p>a > b</p>'
+    const messages = HTMLHint.verify(code, ruleOptions)
+    expect(messages.length).toBe(2)
+    expect(messages[0].col).toBe(14)
+    expect(messages[1].col).toBe(44)
+  })
 })

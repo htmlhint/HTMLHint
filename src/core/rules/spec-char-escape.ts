@@ -182,12 +182,15 @@ export default {
   description: 'Special characters must be escaped.',
   init(parser, reporter) {
     let rawTextTag = ''
-    parser.addListener('tagstart', ({ tagName }) => {
+    let inTextarea = false
+    parser.addListener('tagstart', ({ tagName, close }) => {
+      inTextarea = tagName.toLowerCase() === 'textarea' && !close
       if (!rawTextTag && rawTextElement.test(tagName)) {
         rawTextTag = tagName.toLowerCase()
       }
     })
     parser.addListener('tagend', ({ tagName }) => {
+      inTextarea = false
       if (rawTextTag !== 'plaintext' && rawTextTag === tagName.toLowerCase()) {
         rawTextTag = ''
       }
@@ -210,6 +213,8 @@ export default {
             continue
           }
           message = `Character reference [ ${reference} ] must end with a semicolon.`
+        } else if (inTextarea) {
+          continue // can't start a tag here
         } else {
           message = `Special characters must be escaped : [ ${match[0]} ].`
         }

@@ -636,6 +636,35 @@ describe('HTMLParser: Object parse', () => {
 })
 
 describe('HTMLParser: Case parse', () => {
+  it('should parse the content of a textarea as text', () => {
+    const parser = new HTMLParser()
+    const arrEvents = []
+    getAllEvents(parser, arrEvents, () => {})
+    parser.parse('<Textarea>\n<p id="a"><!-- b --></TEXTAREA ><p>c</p>')
+    expect(arrEvents.length).toBe(8)
+    expect(arrEvents[1]).toEvent('tagstart', { tagName: 'Textarea' })
+    expect(arrEvents[2]).toEvent('text', {
+      raw: '\n<p id="a"><!-- b -->',
+      pos: 10,
+    })
+    expect(arrEvents[3]).toEvent('tagend', { tagName: 'TEXTAREA', line: 2 })
+    expect(arrEvents[4]).toEvent('tagstart', { tagName: 'p' })
+    expect(arrEvents[5]).toEvent('text', { raw: 'c' })
+  })
+
+  it('should parse tags after a textarea that is empty, self-closed or not closed', () => {
+    const starts = ['<textarea></textarea>', '<textarea />', '<textarea>']
+    starts.forEach((start) => {
+      const parser = new HTMLParser()
+      const arrEvents = []
+      getAllEvents(parser, arrEvents, () => {})
+      parser.parse(`${start}<p>`)
+      expect(arrEvents[arrEvents.length - 2]).toEvent('tagstart', {
+        tagName: 'p',
+      })
+    })
+  })
+
   it('should parse special end tag', (done) => {
     const parser = new HTMLParser()
     const arrEvents = []
