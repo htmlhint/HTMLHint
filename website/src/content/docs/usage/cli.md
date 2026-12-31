@@ -14,6 +14,8 @@ npx htmlhint index.html
 
 Use `npx htmlhint --help` to print the CLI documentation.
 
+If a URL can't be fetched, HTMLHint prints the reason to stderr and exits with 1, unless `--warn` is used.
+
 ## Options
 
 In addition to the [standard options](/usage/options/), the CLI accepts:
