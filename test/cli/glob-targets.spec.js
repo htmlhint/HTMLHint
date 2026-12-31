@@ -31,3 +31,16 @@ test.each([
   expect(reports[0].file).toBe(join(cwd, expected))
   expect(reports[0].messages.map(({ rule }) => rule.id)).toEqual(['h1-require'])
 })
+
+test('finishes without reports when no file matches', () => {
+  const result = spawnSync(
+    process.execPath,
+    [htmlhint, '--format', 'json', 'src/*.html'],
+    { cwd, encoding: 'utf8', timeout: 10000 }
+  )
+
+  expect(result.error).toBeUndefined()
+  expect(result.stderr).toBe('')
+  expect(result.status).toBe(0)
+  expect(JSON.parse(result.stdout)).toEqual([])
+})
