@@ -389,8 +389,10 @@ function getGlobInfo(target: string): {
   target = target.replace(/\\/g, '/')
 
   const globInfo = parseGlob(target)
-  // Prefer an existing directory even if its name looks like a glob (e.g. [slug]).
-  const isDirectory = existsSync(target) && statSync(target).isDirectory()
+  // Prefer an existing directory or file even if its name looks like a glob
+  // (e.g. [slug] or [id].html).
+  const stats = existsSync(target) ? statSync(target) : undefined
+  const isDirectory = stats?.isDirectory()
   let base = resolve(isDirectory ? target : globInfo.base)
 
   base += /\/$/.test(base) ? '' : '/'
@@ -401,6 +403,8 @@ function getGlobInfo(target: string): {
 
   if (isDirectory) {
     pattern = `**/${defaultGlob}`
+  } else if (stats?.isFile()) {
+    pattern = escape(globPath.basename)
   } else if (globPath.basename === '') {
     pattern += globInfo.is.glob ? defaultGlob : `**/${defaultGlob}`
   }
