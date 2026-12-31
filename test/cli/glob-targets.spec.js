@@ -13,6 +13,7 @@ test.each([
   ['src/nes?ed/deep/page.html', nested],
   ['src/nest[ae]d/deep/*.html', nested],
   ['pages/*/index.html', slug],
+  ['pages/[slug]', slug],
   ['pages/[slug]/index.html', slug],
   ['pages/[slug]/*.html', slug],
 ])('lints the expected file for %s', (pattern, expected) => {

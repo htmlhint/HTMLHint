@@ -155,6 +155,45 @@ module.exports = function(HTMLHint) {
 };
 ```
 
+### Example 4: Skip Specific Files
+
+This rule uses the `filepath` property of the `start` event to ignore some files:
+
+```javascript
+// no-font-tags.js
+const path = require('path');
+
+const ignoredFiles = ['legacy/index.html', 'legacy/about.html'].map((file) =>
+  path.resolve(file)
+);
+
+module.exports = function(HTMLHint) {
+  HTMLHint.addRule({
+    id: 'no-font-tags',
+    description: 'Font tags are not allowed',
+    init: function(parser, reporter, options) {
+      let isIgnored = false;
+
+      parser.addListener('start', (event) => {
+        isIgnored = ignoredFiles.includes(event.filepath);
+      });
+
+      parser.addListener('tagstart', (event) => {
+        if (!isIgnored && event.tagName.toLowerCase() === 'font') {
+          reporter.warn(
+            'Font tags are not allowed.',
+            event.line,
+            event.col,
+            this,
+            event.raw
+          );
+        }
+      });
+    }
+  });
+};
+```
+
 ## Using Custom Rules
 
 ### Loading Custom Rules
@@ -204,6 +243,7 @@ npx htmlhint --rulesdir ./custom-rules/ --rules no-div-tags,data-attributes-requ
 
 The HTML parser provides several events you can listen to:
 
+- **`start`**: Fired once, before the HTML is parsed
 - **`tagstart`**: Fired when a start tag is encountered
 - **`tagend`**: Fired when an end tag is encountered
 - **`text`**: Fired when text content is encountered
@@ -220,6 +260,14 @@ Event objects typically contain:
 - **`line`**: Line number where the event occurred
 - **`col`**: Column number where the event occurred
 - **`raw`**: The raw HTML string for this element
+- **`filepath`**: The location of the HTML being checked (only on the `start` event)
+
+The value of `filepath` depends on the source of the HTML:
+
+- **Files checked with the CLI**: The absolute path, with the path separators of the operating system (backslashes on Windows)
+- **URLs checked with the CLI**: The URL
+- **Standard input**: An empty string
+- **The JavaScript API**: The optional third argument of `HTMLHint.verify(html, ruleset, filepath)`, or an empty string if it is not set
 
 ## Reporter Methods
 

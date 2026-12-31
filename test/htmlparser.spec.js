@@ -614,6 +614,25 @@ describe('HTMLParser: Object parse', () => {
     })
     parser.parse('<SCRIPT>var a = "<div>";</Script><p>')
   })
+
+  it('should end cdata at the end tag when the code contains "<!"', () => {
+    const codes = [
+      'if (a<!b) { c() }',
+      's = "<!--"',
+      '<!-- a -->',
+      '<!--\na()\n//-->',
+    ]
+    codes.forEach((code) => {
+      const parser = new HTMLParser()
+      const arrEvents = []
+      getAllEvents(parser, arrEvents, () => {})
+      parser.parse(`<script>${code}</script><p>a</p><!-- b -->`)
+      expect(arrEvents[2]).toEvent('cdata', { tagName: 'script', raw: code })
+      expect(arrEvents[3]).toEvent('tagend', { tagName: 'script' })
+      expect(arrEvents[4]).toEvent('tagstart', { tagName: 'p' })
+      expect(arrEvents[7]).toEvent('comment', { content: ' b ' })
+    })
+  })
 })
 
 describe('HTMLParser: Case parse', () => {
@@ -683,5 +702,33 @@ describe('HTMLParser: Case parse', () => {
       done()
     })
     parser.parse('<img src="aaa" alt= />')
+  })
+})
+
+describe('HTMLParser: Filepath', () => {
+  it('should include filepath in start event when provided to parse', (done) => {
+    const parser = new HTMLParser()
+    const arrEvents = []
+    getAllEvents(parser, arrEvents, () => {
+      // The start event must be the first event (index 0)
+      expect(arrEvents[0]).toEvent('start', {
+        filepath: '/some/example.txt',
+      })
+      done()
+    })
+    parser.parse('', '/some/example.txt')
+  })
+
+  it('should include empty string filepath in start event when not provided', (done) => {
+    const parser = new HTMLParser()
+    const arrEvents = []
+    getAllEvents(parser, arrEvents, () => {
+      // The start event must be the first event (index 0)
+      expect(arrEvents[0]).toEvent('start', {
+        filepath: '',
+      })
+      done()
+    })
+    parser.parse('')
   })
 })

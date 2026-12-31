@@ -27,7 +27,11 @@ class HTMLHintCore {
     this.rules[rule.id] = rule
   }
 
-  public verify(html: string, ruleset: Ruleset = this.defaultRuleset) {
+  public verify(
+    html: string,
+    ruleset: Ruleset = this.defaultRuleset,
+    filepath: string = ''
+  ) {
     if (Object.keys(ruleset).length === 0) {
       ruleset = this.defaultRuleset
     }
@@ -37,9 +41,16 @@ class HTMLHintCore {
     ruleset = { ...ruleset }
 
     // parse inline ruleset
+    // The spaces around the rules are trimmed in code, as matching them here
+    // makes the regular expression slow on long runs of spaces
     html = html.replace(
-      /^\s*<!--\s*htmlhint\s+([^\r\n]+?)\s*-->/i,
-      (all, strRuleset: string) => {
+      /^\s*<!--\s*htmlhint\s([\s\S]*?)-->/i,
+      (all, content: string) => {
+        const strRuleset = content.trim()
+        if (strRuleset === '' || /[\r\n]/.test(strRuleset)) {
+          return all
+        }
+
         // For example:
         // all is '<!-- htmlhint alt-require:true-->'
         // strRuleset is 'alt-require:true'
@@ -80,7 +91,7 @@ class HTMLHintCore {
       }
     }
 
-    parser.parse(html)
+    parser.parse(html, filepath)
 
     return reporter.messages
   }
@@ -88,8 +99,10 @@ class HTMLHintCore {
   private parseDisableComments(html: string): DisabledRulesMap {
     const disabledRulesMap: DisabledRulesMap = {}
     const lines = html.split(/\r?\n/)
+    // The spaces around the rules are trimmed in code, as matching them here
+    // makes the regular expression slow on long runs of spaces
     const regComment =
-      /<!--\s*htmlhint-(disable|enable)(?:-next-line)?(?:\s+([^\r\n]+?))?\s*-->/gi
+      /<!--\s*htmlhint-(disable|enable)(?:-next-line)?(?:\s([^<>]*))?-->/gi
 
     // Find all disable/enable comments and their positions
     const comments: Array<{
@@ -101,12 +114,17 @@ class HTMLHintCore {
 
     let match: RegExpExecArray | null
     while ((match = regComment.exec(html)) !== null) {
+      const rulesStr = match[2]?.trim()
+      if (rulesStr && /[\r\n]/.test(rulesStr)) {
+        // The rules must be on a single line
+        continue
+      }
+
       // Calculate line number from match position
       const beforeMatch = html.substring(0, match.index)
       const lineNumber = beforeMatch.split(/\r?\n/).length
       const command = match[1].toLowerCase()
       const isNextLine = match[0].includes('-next-line')
-      const rulesStr = match[2]?.trim()
 
       comments.push({
         line: lineNumber,
@@ -120,12 +138,31 @@ class HTMLHintCore {
     let currentDisabledRules: Set<string> | null = null
     let isAllDisabled = false
 
+    const disableLine = (line: number) => {
+      if (currentDisabledRules !== null || isAllDisabled) {
+        if (!disabledRulesMap[line]) {
+          disabledRulesMap[line] = {}
+        }
+        // Don't override if already set by next-line comment
+        if (isAllDisabled && disabledRulesMap[line].all !== true) {
+          disabledRulesMap[line].all = true
+        } else if (currentDisabledRules) {
+          if (!disabledRulesMap[line].rules) {
+            disabledRulesMap[line].rules = new Set()
+          }
+          currentDisabledRules.forEach((r) =>
+            disabledRulesMap[line].rules!.add(r)
+          )
+        }
+      }
+    }
+
     for (let i = 0; i < lines.length; i++) {
       const line = i + 1
 
-      // Check if there's a comment on this line
-      const commentOnLine = comments.find((c) => c.line === line)
-      if (commentOnLine) {
+      // Check the comments on this line
+      const commentsOnLine = comments.filter((c) => c.line === line)
+      for (const commentOnLine of commentsOnLine) {
         if (commentOnLine.command === 'disable') {
           if (commentOnLine.isNextLine) {
             // htmlhint-disable-next-line
@@ -163,6 +200,8 @@ class HTMLHintCore {
               currentDisabledRules = null
               isAllDisabled = true
             }
+            // A later comment on this line can enable the rules again
+            disableLine(line)
           }
         } else if (commentOnLine.command === 'enable') {
           // htmlhint-enable
@@ -171,23 +210,8 @@ class HTMLHintCore {
         }
       }
 
-      // Apply current disable state to this line (if not already set by next-line)
-      if (currentDisabledRules !== null || isAllDisabled) {
-        if (!disabledRulesMap[line]) {
-          disabledRulesMap[line] = {}
-        }
-        // Don't override if already set by next-line comment
-        if (isAllDisabled && disabledRulesMap[line].all !== true) {
-          disabledRulesMap[line].all = true
-        } else if (currentDisabledRules) {
-          if (!disabledRulesMap[line].rules) {
-            disabledRulesMap[line].rules = new Set()
-          }
-          currentDisabledRules.forEach((r) =>
-            disabledRulesMap[line].rules!.add(r)
-          )
-        }
-      }
+      // Lines without a disable comment take the state carried over from above
+      disableLine(line)
     }
 
     return disabledRulesMap

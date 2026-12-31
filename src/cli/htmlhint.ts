@@ -387,7 +387,9 @@ function getGlobInfo(target: string): {
   target = target.replace(/\\/g, '/')
 
   const globInfo = parseGlob(target)
-  let base = resolve(globInfo.base)
+  // Prefer an existing directory even if its name looks like a glob (e.g. [slug]).
+  const isDirectory = existsSync(target) && statSync(target).isDirectory()
+  let base = resolve(isDirectory ? target : globInfo.base)
 
   base += /\/$/.test(base) ? '' : '/'
 
@@ -395,21 +397,10 @@ function getGlobInfo(target: string): {
   const globPath = globInfo.path
   const defaultGlob = '*.{htm,html}'
 
-  if (globInfo.is.glob === true) {
-    // no basename
-    if (globPath.basename === '') {
-      pattern += defaultGlob
-    }
-  } else {
-    // no basename
-    if (globPath.basename === '') {
-      pattern += `**/${defaultGlob}`
-    }
-    // detect directory
-    else if (existsSync(target) && statSync(target).isDirectory()) {
-      base += `${globPath.basename}/`
-      pattern = `**/${defaultGlob}`
-    }
+  if (isDirectory) {
+    pattern = `**/${defaultGlob}`
+  } else if (globPath.basename === '') {
+    pattern += globInfo.is.glob ? defaultGlob : `**/${defaultGlob}`
   }
 
   return {
@@ -530,7 +521,7 @@ function hintFile(filepath: string, ruleset?: Ruleset) {
     // ignore
   }
 
-  return HTMLHint.verify(content, ruleset)
+  return HTMLHint.verify(content, ruleset, filepath)
 }
 
 // hint stdin
@@ -563,7 +554,7 @@ function hintUrl(
   fetch(url).then((response) => {
     if (response.ok) {
       response.text().then((body) => {
-        const messages = HTMLHint.verify(body, ruleset)
+        const messages = HTMLHint.verify(body, ruleset, url)
         callback(messages)
       }, errorFn)
     } else {

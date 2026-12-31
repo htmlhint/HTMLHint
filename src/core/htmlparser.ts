@@ -18,6 +18,7 @@ export interface Block {
   long: boolean
   close: string
   lastEvent?: Partial<Block>
+  filepath?: string
 }
 
 export type Listener = (event: Block) => void
@@ -49,7 +50,7 @@ export default class HTMLParser {
     return obj
   }
 
-  public parse(html: string): void {
+  public parse(html: string, filepath: string = ''): void {
     const mapCdataTags = this._mapCdataTags
 
     const regTag =
@@ -78,11 +79,14 @@ export default class HTMLParser {
       pos: 0,
       line: 1,
       col: 1,
+      filepath: filepath,
     })
 
     // Do not ignore validation inside <script type="ng/template"> template
     const isMapCdataTagsRequired = () => {
-      const attrType = arrAttrs.find((attr) => attr.name === 'type') || {
+      const attrType = arrAttrs.find(
+        (attr) => attr.name.toLowerCase() === 'type'
+      ) || {
         value: '',
       }
 
@@ -199,6 +203,15 @@ export default class HTMLParser {
               attrsCDATA = arrAttrs.concat()
               arrCDATA = []
               lastCDATAIndex = lastIndex
+
+              // Only the end tag closes a script or style, and a `<!` in the
+              // code must not hide it
+              const regEnd = new RegExp(`</${tagName}\\s*>`, 'gi')
+              regEnd.lastIndex = lastIndex
+              const endMatch = regEnd.exec(html)
+              if (endMatch) {
+                regTag.lastIndex = endMatch.index
+              }
             }
           } else {
             // If a miss match occurs, the current content is matched to text
@@ -325,7 +338,10 @@ export default class HTMLParser {
 
     for (let i = 0, l = arrAttrs.length; i < l; i++) {
       attr = arrAttrs[i]
+      // HTML attribute names are ASCII case insensitive, so rules look them up in
+      // lowercase. The name as written stays too, for custom rules that use it.
       mapAttrs[attr.name] = attr.value
+      mapAttrs[attr.name.toLowerCase()] = attr.value
     }
 
     return mapAttrs
