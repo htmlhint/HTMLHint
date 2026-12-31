@@ -36,7 +36,9 @@ Show all the rules available
 
 ### `--rules, -r`
 
-Set all of the rules available
+Set all of the rules available, as a comma-separated list. For example, `--rules="tag-pair,id-class-value=underline"`
+
+Spaces around the commas are ignored.
 
 ### `--rulesdir, -R`
 

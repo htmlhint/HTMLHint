@@ -201,6 +201,22 @@ describe('Core', () => {
       expect(messages.length).toBe(0)
     })
 
+    it('should limit a mixed-case disable-next-line to the next line', () => {
+      const code = `<!-- HTMLHint-Disable-Next-Line attr-lowercase -->
+<div CLASS="foo"></div>
+<div CLASS="bar"></div>`
+      const messages = HTMLHint.verify(code, { 'attr-lowercase': true })
+      expect(messages.map(({ line }) => line)).toEqual([3])
+    })
+
+    it('should not treat -next-line in a rule name as a directive suffix', () => {
+      const code = `<!-- htmlhint-disable attr-lowercase custom-next-line -->
+<div CLASS="foo"></div>
+<div CLASS="bar"></div>`
+      const messages = HTMLHint.verify(code, { 'attr-lowercase': true })
+      expect(messages).toHaveLength(0)
+    })
+
     it('htmlhint-disable with specific rule should disable only that rule', () => {
       const code = `<!-- htmlhint-disable attr-lowercase -->
 <div CLASS="foo">Lorem</div>

@@ -3,8 +3,9 @@
 import { queue as asyncQueue, series as asyncSeries } from 'async'
 import { Command } from 'commander'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'fs'
-import { escape, globStream, globSync } from 'glob'
+import { escape, globIterate, globSync } from 'glob'
 import { dirname, isAbsolute, resolve, sep } from 'path'
+import { Readable } from 'node:stream'
 import { styleText } from 'node:util'
 import { parseGlob } from './parse-glob'
 // Native fetch is available in Node.js 18+
@@ -21,7 +22,8 @@ const pkg = require('../../package.json')
 function map(val: string) {
   const objMap: { [name: string]: string | true } = {}
   val.split(',').forEach((item) => {
-    const arrItem = item.split(/\s*=\s*/)
+    // Allow spaces around the commas in a list of rules.
+    const arrItem = item.trim().split(/\s*=\s*/)
     objMap[arrItem[0]] = arrItem[1] ? arrItem[1] : true
   })
   return objMap
@@ -485,12 +487,14 @@ function walkPath(
     })
   }
 
-  const walk = globStream(pattern, {
-    cwd: base,
-    dot: false,
-    ignore: arrIgnores,
-    nodir: true,
-  })
+  const walk = Readable.from(
+    globIterate(pattern, {
+      cwd: base,
+      dot: false,
+      ignore: arrIgnores,
+      nodir: true,
+    })
+  )
 
   walk.on('data', (file: string) => {
     base = base.replace(/^.\//, '')
