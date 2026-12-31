@@ -36,6 +36,14 @@ describe(`Rules: ${ruleId}`, () => {
     expect(messages.length).toBe(1)
     expect(messages[0].rule.id).toBe(ruleId)
   })
+  it('Should accept every valid form of boolean attributes', () => {
+    const code =
+      '<script src="a.js" async></script>' +
+      '<script src="b.js" defer=""></script>' +
+      '<script src="c.js" async="async"></script>'
+    const messages = HTMLHint.verify(code, ruleOptions)
+    expect(messages.length).toBe(0)
+  })
   it('Should check redundant attributes', () => {
     const code = '<main role="main" />'
     const messages = HTMLHint.verify(code, ruleOptions)
