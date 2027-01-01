@@ -4,11 +4,32 @@ import { Rule } from '../types'
 export default {
   id: 'tag-pair',
   description: 'Tag must be paired.',
-  init(parser, reporter) {
-    const stack: Array<Partial<Block>> = []
+  init(parser, reporter, options) {
+    const stack: Array<Pick<Block, 'tagName' | 'line' | 'col' | 'raw'>> = []
+    const optionalEndTags = new Set<string>()
+    if (Array.isArray(options)) {
+      for (const name of options) {
+        if (typeof name === 'string') {
+          optionalEndTags.add(name.toLowerCase())
+        }
+      }
+    }
     const mapEmptyTags = parser.makeMap(
       'area,base,basefont,bgsound,br,col,frame,hr,img,input,isindex,link,meta,param,embed,track,command,source,keygen,wbr'
     ) //HTML 4.01 + HTML 5
+
+    // Keep optional tags on the stack so explicit end tags still match.
+    function missingEndTags(start: number) {
+      const tags = []
+      let lastEvent
+      for (let i = stack.length - 1; i >= start; i--) {
+        if (!optionalEndTags.has(stack[i].tagName)) {
+          lastEvent ??= stack[i]
+          tags.push(`</${stack[i].tagName}>`)
+        }
+      }
+      return { tags: tags.join(''), lastEvent }
+    }
 
     parser.addListener('tagstart', (event) => {
       const tagName = event.tagName.toLowerCase()
@@ -34,19 +55,10 @@ export default {
       }
 
       if (pos >= 0) {
-        const arrTags = []
-        for (let i = stack.length - 1; i > pos; i--) {
-          arrTags.push(`</${stack[i].tagName}>`)
-        }
-
-        if (arrTags.length > 0) {
-          const lastEvent = stack[stack.length - 1]
+        const { tags, lastEvent } = missingEndTags(pos + 1)
+        if (lastEvent) {
           reporter.error(
-            `Tag must be paired, missing: [ ${arrTags.join(
-              ''
-            )} ], start tag match failed [ ${lastEvent.raw} ] on line ${
-              lastEvent.line
-            }.`,
+            `Tag must be paired, missing: [ ${tags} ], start tag match failed [ ${lastEvent.raw} ] on line ${lastEvent.line}.`,
             lastEvent.line || event.line,
             lastEvent.col || event.col,
             this,
@@ -66,20 +78,10 @@ export default {
     })
 
     parser.addListener('end', (event) => {
-      const arrTags = []
-
-      for (let i = stack.length - 1; i >= 0; i--) {
-        arrTags.push(`</${stack[i].tagName}>`)
-      }
-
-      if (arrTags.length > 0) {
-        const lastEvent = stack[stack.length - 1]
+      const { tags, lastEvent } = missingEndTags(0)
+      if (lastEvent) {
         reporter.error(
-          `Tag must be paired, missing: [ ${arrTags.join(
-            ''
-          )} ], open tag match failed [ ${lastEvent.raw} ] on line ${
-            lastEvent.line
-          }.`,
+          `Tag must be paired, missing: [ ${tags} ], open tag match failed [ ${lastEvent.raw} ] on line ${lastEvent.line}.`,
           event.line,
           event.col,
           this,

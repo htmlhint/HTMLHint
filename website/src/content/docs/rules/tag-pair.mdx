@@ -14,6 +14,17 @@ Level: <Badge text="Error" variant="danger" />
 
 - `true`: enable rule
 - `false`: disable rule
+- An array of tag names allows their end tags to be omitted. Names are case-insensitive.
+
+For example, this configuration allows `<ul><li>One<li>Two</ul>` and still reports a missing `</ul>` or an unmatched `</li>`.
+
+```json
+{
+  "tag-pair": ["li"]
+}
+```
+
+The exception applies wherever the tag appears. The rule does not check the conditions for [omitting tags in HTML](https://html.spec.whatwg.org/multipage/syntax.html#optional-tags).
 
 ### The following patterns are **not** considered rule violations
 

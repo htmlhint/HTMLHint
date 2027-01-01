@@ -55,4 +55,37 @@ describe(`Rules: ${ruleId}`, () => {
     const messages = HTMLHint.verify(code, ruleOptions)
     expect(messages.length).toBe(0)
   })
+
+  it('Allows selected end tags to be omitted before a parent closes', () => {
+    const code = '<table><tr><td>One<TD>Two</td></table>'
+    const options = { [ruleId]: ['td', 'TR'] }
+    expect(HTMLHint.verify(code, options)).toHaveLength(0)
+    expect(HTMLHint.verify(code, ruleOptions)).toHaveLength(1)
+  })
+
+  it('Reports the innermost missing required tag below an optional one', () => {
+    const code = '<div>\n  <ul>\n    <li>Item\n</div>'
+    const messages = HTMLHint.verify(code, { [ruleId]: ['li'] })
+    expect(messages).toHaveLength(1)
+    expect(messages[0].message).toContain('missing: [ </ul> ]')
+    expect(messages[0].line).toBe(2)
+    expect(messages[0].col).toBe(3)
+  })
+
+  it('Checks only required end tags at the end of the file', () => {
+    const options = { [ruleId]: ['li', 'p'] }
+    expect(HTMLHint.verify('<p>Text', options)).toHaveLength(0)
+    const messages = HTMLHint.verify('<ul><li>Item', options)
+    expect(messages).toHaveLength(1)
+    expect(messages[0].message).toContain('missing: [ </ul> ]')
+    expect(messages[0].message).toContain('open tag match failed [ <ul> ]')
+  })
+
+  it('Still matches explicit end tags and reports stray ones', () => {
+    const code = '<ul><li>Item</li></ul></li>'
+    const messages = HTMLHint.verify(code, { [ruleId]: ['li'] })
+    expect(messages).toHaveLength(1)
+    expect(messages[0].message).toContain('no start tag: [ </li> ]')
+    expect(messages[0].col).toBe(23)
+  })
 })
