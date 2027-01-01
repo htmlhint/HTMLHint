@@ -37,7 +37,7 @@
               "helpUri": "https://htmlhint.com/rules/tag-pair",
               "help": {
                 "text": "Tag must be paired.",
-                "markdown": "\nTag must be paired.\n\nLevel: Error\n\n## Config value\n\n- `true`: enable rule\n- `false`: disable rule\n\n### The following patterns are **not** considered rule violations\n\n```html\n`<ul>``<li>``</li>``</ul>`\n```\n\n### The following pattern is considered a rule violation:\n\n```html\n`<ul>``<li>``</ul>`\n`<ul>``</li>``</ul>`\n```"
+                "markdown": "\nTag must be paired.\n\nLevel: Error\n\n## Config value\n\n- `true`: enable rule\n- `false`: disable rule\n- An array of tag names allows their end tags to be omitted. Names are case-insensitive.\n\nFor example, this configuration allows ``<ul>``<li>`One`<li>`Two`</ul>`` and still reports a missing ``</ul>`` or an unmatched ``</li>``.\n\n```json\n{\n  \"tag-pair\": [\"li\"]\n}\n```\n\nThe exception applies wherever the tag appears. The rule does not check the conditions for [omitting tags in HTML](https://html.spec.whatwg.org/multipage/syntax.html#optional-tags).\n\n### The following patterns are **not** considered rule violations\n\n```html\n`<ul>``<li>``</li>``</ul>`\n```\n\n### The following pattern is considered a rule violation:\n\n```html\n`<ul>``<li>``</ul>`\n`<ul>``</li>``</ul>`\n```"
               }
             },
             {
