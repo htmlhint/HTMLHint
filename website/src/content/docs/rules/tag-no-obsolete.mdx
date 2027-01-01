@@ -1,0 +1,48 @@
+---
+id: tag-no-obsolete
+title: tag-no-obsolete
+description: Disallows the use of obsolete HTML tags that are no longer supported in modern browsers.
+sidebar:
+  badge: New
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+Disallows the use of obsolete HTML tags.
+
+Level: <Badge text="Error" variant="danger" />
+
+## Config value
+
+- `true`: enable rule
+- `false`: disable rule
+
+## Description
+
+This rule prevents the use of HTML tags that have been deprecated and are considered obsolete in HTML5.
+
+### Obsolete tags include:
+
+`acronym`, `applet`, `basefont`, `bgsound`, `big`, `blink`, `center`, `dir`, `font`, `frame`, `frameset`,
+`isindex`, `keygen`, `listing`, `marquee`, `menuitem`, `multicol`, `nextid`, `nobr`, `noembed`, `noframes`,
+`plaintext`, `rb`, `rtc`, `spacer`, `strike`, `tt`, `xmp`
+
+### The following patterns are **not** considered rule violations
+
+```html
+<div>Content</div>
+<span>Text</span>
+<p>Paragraph</p>
+```
+
+### The following patterns are considered rule violations:
+
+```html
+<center>Centered text</center>
+<font color="red">Red text</font>
+<marquee>Scrolling text</marquee>
+```
+
+### Why this rule is important
+
+These tags are no longer supported by modern browsers and should be replaced with appropriate alternatives.

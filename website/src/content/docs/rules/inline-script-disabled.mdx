@@ -1,0 +1,27 @@
+---
+id: inline-script-disabled
+title: inline-script-disabled
+description: Disallows the use of inline JavaScript in HTML elements for improved security and maintainability.
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+Inline script cannot be used.
+
+Level: <Badge text="Warning" variant="caution" />
+
+## Config value
+
+- `true`: enable rule
+- `false`: disable rule
+
+### The following patterns are considered violations
+
+```html
+<img src="test.gif" onclick="alert(1);">
+<input oninput="alert(1);">
+<img src="javascript:alert(1)">
+<a href="javascript:alert(1)">test1</a>
+<form action="javascript:alert(1)"></form>
+<button formaction="javascript:alert(1)">test2</button>
+```

@@ -1,0 +1,36 @@
+---
+id: spec-char-escape
+title: spec-char-escape
+description: Requires special characters in HTML to be properly escaped to prevent rendering issues.
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+Special characters must be escaped.
+
+Level: <Badge text="Error" variant="danger" />
+
+## Config value
+
+- `true`: enable rule
+- `false`: disable rule
+
+### The following patterns are **not** considered violations
+
+```html
+<span>aaa&gt;bbb&lt;ccc</span>
+<span>Steinway &amp; Sons, Q&amp;A</span>
+<span>Steinway & Sons, Q&A</span>
+<span>&copy; 2026</span>
+```
+
+### The following patterns are considered violations
+
+```html
+<span>aaa>bbb<ccc</span>
+<span>&copy 2026</span>
+```
+
+## Why this rule is important
+
+Angle brackets in plain text can be read as HTML markup. The [HTML parsing rules](https://html.spec.whatwg.org/multipage/parsing.html#character-reference-state) also let browsers decode some [character references](https://developer.mozilla.org/en-US/docs/Glossary/Character_reference) without a semicolon. Write `&copy;` for © or `&amp;copy` to display the literal text `&copy`.

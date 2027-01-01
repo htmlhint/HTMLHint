@@ -1,0 +1,94 @@
+{
+  "name": "htmlhint",
+  "version": "2.0.0-beta-1",
+  "description": "The Static Code Analysis Tool for your HTML",
+  "keywords": [
+    "html",
+    "hint",
+    "analysis",
+    "lint",
+    "javascript"
+  ],
+  "homepage": "https://htmlhint.com",
+  "bugs": {
+    "url": "https://github.com/htmlhint/HTMLHint/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/htmlhint/HTMLHint.git"
+  },
+  "funding": {
+    "type": "Open Collective",
+    "url": "https://opencollective.com/htmlhint"
+  },
+  "license": "MIT",
+  "main": "./dist/core/core.js",
+  "types": "./dist/core/core.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/core/core.d.ts",
+      "default": "./dist/core/core.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "htmlhint": "bin/htmlhint"
+  },
+  "files": [
+    "bin",
+    "dist"
+  ],
+  "scripts": {
+    "build": "npm run clean && tsc && npm run build:rollup",
+    "build:min": "rollup -c --bundleConfigAsCjs --environment NODE_ENV:production",
+    "build:rollup": "npm run build:min && npm run build:unmin",
+    "build:unmin": "rollup -c --bundleConfigAsCjs",
+    "clean": "rimraf dist",
+    "full": "npm i && npm run build && npm run test && npm run lint",
+    "htmlhint:html": "node bin/htmlhint --format html",
+    "htmlhint:sarif": "node bin/htmlhint --format sarif",
+    "lint": "eslint . --max-warnings 0 && prettier -c .",
+    "lint:fix": "eslint . --fix && npm run prettier",
+    "lint:markdown": "npx markdownlint-cli **/*.md",
+    "prettier": "prettier --write \"**/*.{css,html,js,json,jsonc,md,mdx,mjs,scss,ts,yaml,yml}\"",
+    "spellcheck": "npx cspell \"**/*.{html,json,md,mdx,yml}\" --no-progress",
+    "test": "jest",
+    "test:coverage": "jest --coverage"
+  },
+  "dependencies": {
+    "async": "3.2.6",
+    "commander": "14.0.3",
+    "glob": "^15.0.5",
+    "is-glob": "^4.0.3",
+    "node-sarif-builder": "4.1.0",
+    "strip-json-comments": "3.1.1",
+    "xml": "1.0.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@rollup/plugin-commonjs": "29.1.2",
+    "@rollup/plugin-node-resolve": "16.1.0",
+    "@rollup/plugin-terser": "^1.1.0",
+    "@types/async": "^3.2.26",
+    "@types/is-glob": "4.0.4",
+    "@types/node": "^22.20.8",
+    "@types/xml": "^1.0.11",
+    "@typescript-eslint/eslint-plugin": "^8.77.0",
+    "@typescript-eslint/parser": "^8.77.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "jest": "^30.5.2",
+    "parse-glob": "3.0.4",
+    "prettier": "3.10.3",
+    "rimraf": "^6.1.4",
+    "rollup": "5.2.1",
+    "typescript": "^6.0.3"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "volta": {
+    "node": "22.22.2"
+  }
+}

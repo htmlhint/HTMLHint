@@ -1,0 +1,37 @@
+# See https://prettier.io/docs/en/ignore.html for more about ignoring files.
+
+# dependencies
+/node_modules
+
+# testing
+/coverage
+
+# production
+/dist
+
+# npm
+package-lock.json
+npm-debug.log*
+.nyc_output
+
+# Ignore formatting of ***x*** to **_x_**
+.github/PULL_REQUEST_TEMPLATE.md
+
+/test/**/*.html
+/test/**/*.xml
+
+changelog.mdx
+
+# Report created by test
+report.html
+
+# Miscellaneous
+CODEOWNERS
+*.txt
+.cspell.json
+
+## Website
+/website/.astro
+/website/dist
+/website/build
+/website/public

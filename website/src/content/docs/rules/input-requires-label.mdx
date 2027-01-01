@@ -1,0 +1,46 @@
+---
+id: input-requires-label
+title: input-requires-label
+description: Requires every <input> element to have an associated <label> for accessibility compliance.
+keywords:
+  - input
+  - label
+  - accessibility
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+All `<input>` tags must have a corresponding `<label>` tag, except for hidden inputs and buttons (`type` is `button`, `hidden`, `image`, `reset` or `submit`).
+
+This rule doesn't check that buttons have an accessible name. An `<input type="button">` without a `value` has none. The `alt` text of an `<input type="image">` is checked by [`alt-require`](/rules/alt-require/).
+
+Level: <Badge text="Warning" variant="caution" />
+
+## Config value
+
+- `true`: enable rule
+- `false`: disable rule
+
+### The following patterns are considered rule violations
+
+```html
+<input type="password">
+<input id="some-id" type="password" /> <label for="some-other-id"/>
+<input id="some-id" type="password" /> <label for=""/>
+<input type="password" /> <label for="something"/>
+```
+
+### The following patterns are **not** considered rule violations
+
+```html
+<label for="some-id"/><input id="some-id" type="password" />
+<input id="some-id" type="password" /> <label for="some-id"/>
+<label>Password <input type="password" /></label>
+<input type="submit" value="Log in" />
+```
+
+### Why this rule is important
+
+This rule ensures that the input element has a corresponding label element for accessibility compliance.
+
+Further reading: [Axe Rules - input elements must have labels](https://dequeuniversity.com/rules/axe/4.1/label)

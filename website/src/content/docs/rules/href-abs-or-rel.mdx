@@ -1,0 +1,25 @@
+---
+id: href-abs-or-rel
+title: href-abs-or-rel
+description: Enforces href attributes to be either absolute or relative URLs as specified in the configuration.
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+Href must be absolute or relative.
+
+Level: <Badge text="Warning" variant="caution" />
+
+## Config value
+
+- `abs`: absolute mode
+- `rel`: relative mode
+- `false`: disable rule
+
+### The following patterns are **not** considered rule violations
+
+```html
+abs: <a href="https://htmlhint.com/">test1</a> <a href="https://github.com/">test2</a>
+rel: <a href="test.html">test1</a> <a href="../test.html">test2</a>
+
+```

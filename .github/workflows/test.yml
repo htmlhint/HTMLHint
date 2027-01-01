@@ -1,0 +1,81 @@
+---
+name: Development workflow
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths-ignore:
+      - 'website/**'
+      - '**/*.md'
+      - '**/*.mdx'
+
+concurrency:
+  group: test-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - name: ⬇️ Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: ⎔ Setup node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          cache: npm
+
+      - name: 📥 Download deps
+        run: npm ci --no-audit --no-fund
+
+      - name: 🧪 Run lint
+        run: npm run lint
+
+  build:
+    runs-on: ${{ matrix.os }}
+    needs: lint
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        node:
+          - 22
+          - 24
+          - 26
+        os: [ubuntu-latest]
+        include:
+          # Windows runners are slower, so cover them on the active LTS only
+          - node: 24
+            os: windows-latest
+
+    steps:
+      - name: ⬇️ Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: ⎔ Setup node ${{ matrix.node }}
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+
+      - name: 📥 Download deps
+        run: npm ci --no-audit --no-fund
+
+      - name: 🏗 Build
+        run: npm run build
+
+      - name: Ensure no git changes
+        run: git diff --exit-code
+
+      - name: Run tests
+        run: npm run test
+        timeout-minutes: 10

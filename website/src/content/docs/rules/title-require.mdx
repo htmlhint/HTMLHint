@@ -1,0 +1,39 @@
+---
+id: title-require
+title: title-require
+description: Ensures every HTML document includes a <title> tag within the <head> for accessibility and SEO.
+keywords:
+  - accessibility
+  - SEO
+---
+
+import { Badge } from '@astrojs/starlight/components';
+
+`<title>` must be present in `<head>` tag.
+
+Level: <Badge text="Error" variant="danger" />
+
+## Config value
+
+- `true`: enable rule
+- `false`: disable rule
+
+### The following patterns are **not** considered rule violations
+
+```html
+<html><head><title>test</title></head></html>
+<html><head><title>test <!-- comment --></title></head></html>
+```
+
+### The following pattern is considered a rule violation:
+
+```html
+<html><head></head></html>
+<html><head><title></title></head></html>
+<html><head><title><!-- comment --></title></head></html>
+<html><title></title><head></head></html>
+```
+
+### Why this rule is important
+
+The `<title>` element is used to provide a title for the document, which helps with SEO and accessibility.

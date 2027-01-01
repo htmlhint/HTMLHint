@@ -1,0 +1,32 @@
+{
+  "compilerOptions": {
+    "target": "ES2018",
+    "module": "Node16",
+    "inlineSourceMap": true,
+    "lib": ["ES2018", "DOM"],
+    "moduleResolution": "Node16",
+    "rootDir": "src",
+    "outDir": "dist",
+
+    // Strict Type Checking Options
+    "strict": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+
+    // Additional Checks
+    "forceConsistentCasingInFileNames": true,
+    "allowUnreachableCode": false,
+    "allowUnusedLabels": false,
+
+    // Output Options
+    "removeComments": true,
+    "declaration": true,
+    "declarationMap": true,
+
+    // Advanced Options
+    "skipLibCheck": true,
+    "resolveJsonModule": true
+  },
+  "include": ["src"],
+  "exclude": ["node_modules", "dist", "test"]
+}
