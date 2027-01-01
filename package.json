@@ -66,8 +66,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@rollup/plugin-commonjs": "29.0.3",
-    "@rollup/plugin-node-resolve": "16.0.3",
+    "@rollup/plugin-commonjs": "29.1.2",
+    "@rollup/plugin-node-resolve": "16.1.0",
     "@rollup/plugin-terser": "^1.1.0",
     "@types/async": "^3.2.26",
     "@types/is-glob": "4.0.4",
@@ -82,7 +82,7 @@
     "parse-glob": "3.0.4",
     "prettier": "3.10.3",
     "rimraf": "^6.1.4",
-    "rollup": "4.68.5",
+    "rollup": "5.2.1",
     "typescript": "^6.0.3"
   },
   "engines": {
