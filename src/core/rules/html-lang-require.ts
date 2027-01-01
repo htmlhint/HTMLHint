@@ -32,7 +32,7 @@ export default {
       const tagName = event.tagName.toLowerCase()
       const mapAttrs = parser.getMapAttrs(event.attrs)
       const col = event.col + tagName.length + 1
-      const langValidityPattern = new RegExp(`^${languageTag}$`)
+      const langValidityPattern = new RegExp(`^${languageTag}$`, 'i')
 
       if (tagName === 'html') {
         if ('lang' in mapAttrs) {

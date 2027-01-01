@@ -36,6 +36,26 @@ describe(`Rules: ${ruleId}`, () => {
     const messages = HTMLHint.verify(code, ruleOptions)
     expect(messages.length).toBe(0)
   })
+  it.each(['X-acme', 'en-X-lab', 'I-KLINGON', 'EN-gb-OED'])(
+    'accepts the case-insensitive BCP 47 language tag %s',
+    (lang) => {
+      const messages = HTMLHint.verify(
+        `<html lang="${lang}"></html>`,
+        ruleOptions
+      )
+      expect(messages).toHaveLength(0)
+    }
+  )
+  it.each(['X-', 'en-X-', 'I-UNKNOWN', 'en--GB', 'X-\u212a'])(
+    'still warns for the malformed language tag %s',
+    (lang) => {
+      const messages = HTMLHint.verify(
+        `<html lang="${lang}"></html>`,
+        ruleOptions
+      )
+      expect(messages).toHaveLength(1)
+    }
+  )
   it('HTML tag with a lang value containing invalid characters should result in an error', () => {
     const code = '<html lang="en_US"></html>'
     const messages = HTMLHint.verify(code, ruleOptions)
