@@ -10,6 +10,22 @@ export default {
     let inTitle = false
     let titleHasText = false
 
+    const onHeadEnd: Listener = (event) => {
+      if (hasTitle === false) {
+        reporter.error(
+          '<title> must be present in <head> tag.',
+          event.line,
+          event.col,
+          this,
+          event.raw
+        )
+      }
+
+      parser.removeListener('tagstart', onTagStart)
+      parser.removeListener('tagend', onTagEnd)
+      parser.removeListener('text', onText)
+    }
+
     const onTagStart: Listener = (event) => {
       const tagName = event.tagName.toLowerCase()
       if (tagName === 'head') {
@@ -18,6 +34,9 @@ export default {
         hasTitle = true
         inTitle = true
         titleHasText = false
+      } else if (tagName === 'body' && headBegin) {
+        // The end tag of the head is optional
+        onHeadEnd(event)
       }
     }
 
@@ -43,19 +62,7 @@ export default {
           )
         }
       } else if (tagName === 'head') {
-        if (hasTitle === false) {
-          reporter.error(
-            '<title> must be present in <head> tag.',
-            event.line,
-            event.col,
-            this,
-            event.raw
-          )
-        }
-
-        parser.removeListener('tagstart', onTagStart)
-        parser.removeListener('tagend', onTagEnd)
-        parser.removeListener('text', onText)
+        onHeadEnd(event)
       }
     }
 
