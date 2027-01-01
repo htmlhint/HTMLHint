@@ -56,3 +56,26 @@ test('ignores empty items in --rules', () => {
   expect(result.stderr).toBe('')
   expect(result.status).toBe(0)
 })
+
+test.each([
+  ['tag-pair=false,attr-lowercase', ['attr-lowercase']],
+  ['tag-pair=true,attr-lowercase=false', ['tag-pair']],
+  ['id-class-value="underline",tag-pair=false', ['id-class-value']],
+])('parses the values of the rules in --rules %p', (rules, expected) => {
+  const result = spawnSync(
+    process.execPath,
+    [htmlhint, '--format', 'json', '--rules', rules, 'stdin'],
+    {
+      encoding: 'utf8',
+      input: '<div id="fooBar" CLASS="a"><p></div>',
+      timeout: 10000,
+    }
+  )
+
+  expect(result.error).toBeUndefined()
+  expect(result.stderr).toBe('')
+  expect(result.status).toBe(1)
+  expect(
+    JSON.parse(result.stdout)[0].messages.map(({ rule }) => rule.id)
+  ).toEqual(expected)
+})

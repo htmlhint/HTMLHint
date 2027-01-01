@@ -40,7 +40,7 @@ Show all the rules available
 
 Set all of the rules available, as a comma-separated list. For example, `--rules="tag-pair,id-class-value=underline"`
 
-Spaces around the commas are ignored. Values are set with `=`, and if a name doesn't match any rule, HTMLHint prints an error to stderr and exits with 1.
+Spaces around the commas are ignored. Values are set with `=`, and if a name doesn't match any rule, HTMLHint prints an error to stderr and exits with 1. A rule with the value `false` is turned off.
 
 ### `--rulesdir, -R`
 
