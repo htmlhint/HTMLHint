@@ -111,6 +111,12 @@ if (format) {
   formatter.setFormat(format)
 }
 
+// Without this check, the default rules would be used instead.
+if (cliOptions.config !== undefined && !existsSync(cliOptions.config)) {
+  console.error('Config file not found: %s', cliOptions.config)
+  process.exit(1)
+}
+
 hintTargets(arrTargets, {
   rulesdir: cliOptions.rulesdir,
   ruleset: cliOptions.rules,
