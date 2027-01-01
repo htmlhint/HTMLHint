@@ -4,7 +4,7 @@ export default {
   id: 'id-unique',
   description: 'The value of id attributes must be unique.',
   init(parser, reporter) {
-    const mapIdCount: { [id: string]: number } = {}
+    const seenIds = new Set<string>()
 
     parser.addListener('tagstart', (event) => {
       const attrs = event.attrs
@@ -19,13 +19,7 @@ export default {
           id = attr.value
 
           if (id) {
-            if (mapIdCount[id] === undefined) {
-              mapIdCount[id] = 1
-            } else {
-              mapIdCount[id]++
-            }
-
-            if (mapIdCount[id] > 1) {
+            if (seenIds.has(id)) {
               reporter.error(
                 `The id value [ ${id} ] must be unique.`,
                 event.line,
@@ -33,6 +27,8 @@ export default {
                 this,
                 attr.raw
               )
+            } else {
+              seenIds.add(id)
             }
           }
           break
