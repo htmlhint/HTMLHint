@@ -14,7 +14,7 @@ Path to a JSON file that contains your [configuration object](/configuration/).
 
 Use this option if you don't want HTMLHint to search for a configuration file.
 
-The path should be either absolute or relative to the directory that your process is running from (`process.cwd()`).
+The path should be either absolute or relative to the directory that your process is running from (`process.cwd()`). If there is no such file, HTMLHint prints an error to stderr and exits with 1.
 
 ## `format`
 
