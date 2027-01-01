@@ -70,6 +70,7 @@ export default class HTMLParser {
     let attrsCDATA: Attr[] | undefined
     let arrCDATA: string[] = []
     let lastCDATAIndex = 0
+    let hasTextareaEnd = true
     let text: string
     let lastLineIndex = 0
     let line = 1
@@ -211,6 +212,21 @@ export default class HTMLParser {
               const endMatch = regEnd.exec(html)
               if (endMatch) {
                 regTag.lastIndex = endMatch.index
+              }
+            } else if (
+              tagName.toLowerCase() === 'textarea' &&
+              !match[6] &&
+              hasTextareaEnd
+            ) {
+              // Tags and comments in a textarea are text
+              const regEnd = /<\/textarea\s*>/gi
+              regEnd.lastIndex = lastIndex
+              const endMatch = regEnd.exec(html)
+              hasTextareaEnd = endMatch !== null
+              if (endMatch && endMatch.index > lastIndex) {
+                text = html.substring(lastIndex, endMatch.index)
+                saveBlock('text', text, lastIndex)
+                lastIndex = regTag.lastIndex = endMatch.index
               }
             }
           } else {
