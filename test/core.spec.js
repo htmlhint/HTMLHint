@@ -117,6 +117,22 @@ describe('Core', () => {
       expect(messages.length).toBe(0)
     })
 
+    it('should limit a mixed-case disable-next-line to the next line', () => {
+      const code = `<!-- HTMLHint-Disable-Next-Line attr-lowercase -->
+<div CLASS="foo"></div>
+<div CLASS="bar"></div>`
+      const messages = HTMLHint.verify(code, { 'attr-lowercase': true })
+      expect(messages.map(({ line }) => line)).toEqual([3])
+    })
+
+    it('should not treat -next-line in a rule name as a directive suffix', () => {
+      const code = `<!-- htmlhint-disable attr-lowercase custom-next-line -->
+<div CLASS="foo"></div>
+<div CLASS="bar"></div>`
+      const messages = HTMLHint.verify(code, { 'attr-lowercase': true })
+      expect(messages).toHaveLength(0)
+    })
+
     it('htmlhint-disable with specific rule should disable only that rule', () => {
       const code = `<!-- htmlhint-disable attr-lowercase -->
 <div CLASS="foo">Lorem</div>
@@ -238,6 +254,32 @@ describe('Core', () => {
       const messages = HTMLHint.verify(code, {
         'attr-lowercase': true,
         'alt-require': true,
+      })
+      expect(messages.length).toBe(0)
+    })
+
+    it('should keep rules disabled when a later comment disables another rule', () => {
+      const code = `<!-- htmlhint-disable attr-lowercase -->
+<!-- htmlhint-disable tagname-lowercase -->
+<DIV CLASS="foo">Lorem</DIV>
+<!-- htmlhint-enable -->
+<div CLASS="bar">Ipsum</div>`
+      const messages = HTMLHint.verify(code, {
+        'attr-lowercase': true,
+        'tagname-lowercase': true,
+      })
+      expect(messages.map(({ rule, line }) => [rule.id, line])).toEqual([
+        ['attr-lowercase', 5],
+      ])
+    })
+
+    it('should keep all rules disabled when a later comment names one rule', () => {
+      const code = `<!-- htmlhint-disable -->
+<!-- htmlhint-disable tagname-lowercase -->
+<DIV CLASS="foo">Lorem</DIV>`
+      const messages = HTMLHint.verify(code, {
+        'attr-lowercase': true,
+        'tagname-lowercase': true,
       })
       expect(messages.length).toBe(0)
     })

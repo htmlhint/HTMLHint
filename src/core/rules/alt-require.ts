@@ -25,7 +25,7 @@ export default {
         )
       } else if (
         (tagName === 'area' && 'href' in mapAttrs) ||
-        (tagName === 'input' && mapAttrs['type'] === 'image')
+        (tagName === 'input' && mapAttrs['type']?.toLowerCase() === 'image')
       ) {
         if (!('alt' in mapAttrs) || mapAttrs['alt'] === '') {
           selector = tagName === 'area' ? 'area[href]' : 'input[type=image]'

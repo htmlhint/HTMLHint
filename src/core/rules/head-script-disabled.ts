@@ -8,6 +8,11 @@ export default {
     const reScript = /^(text\/javascript|application\/javascript)$/i
     let isInHead = false
 
+    const stopListening = () => {
+      parser.removeListener('tagstart', onTagStart)
+      parser.removeListener('tagend', onTagEnd)
+    }
+
     const onTagStart: Listener = (event) => {
       const mapAttrs = parser.getMapAttrs(event.attrs)
       const type = mapAttrs.type
@@ -16,6 +21,10 @@ export default {
 
       if (tagName === 'head') {
         isInHead = true
+      } else if (tagName === 'body') {
+        // The end tag of the head is optional
+        stopListening()
+        return
       }
 
       if (isInHead === true && tagName === 'script') {
@@ -61,8 +70,7 @@ export default {
 
     const onTagEnd: Listener = (event) => {
       if (event.tagName.toLowerCase() === 'head') {
-        parser.removeListener('tagstart', onTagStart)
-        parser.removeListener('tagend', onTagEnd)
+        stopListening()
       }
     }
 

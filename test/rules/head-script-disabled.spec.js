@@ -38,6 +38,23 @@ describe(`Rules: ${ruleId}`, () => {
     expect(messages.length).toBe(0)
   })
 
+  it('Script in body not result in an error when the end tag of the head is left out', () => {
+    const code =
+      '<head><title>test</title><body><script src="test.js"></script><script>alert(1);</script></body>'
+    const messages = HTMLHint.verify(code, ruleOptions)
+    expect(messages.length).toBe(0)
+  })
+
+  it('Script in head should result in an error when the end tag of the head is left out', () => {
+    const code =
+      '<head><script src="test.js"></script><BODY><script src="test.js"></script></BODY>'
+    const messages = HTMLHint.verify(code, ruleOptions)
+    expect(messages.length).toBe(1)
+    expect(messages[0].rule.id).toBe(ruleId)
+    expect(messages[0].line).toBe(1)
+    expect(messages[0].col).toBe(7)
+  })
+
   it('Template script in head not result in an error', () => {
     let code =
       '<head><script type="text/template"><img src="test.png" /></script></head>'

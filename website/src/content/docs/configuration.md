@@ -96,6 +96,8 @@ You can disable multiple rules by listing them separated by spaces:
 <div class="bar">Ipsum</div>
 ```
 
+You can also use several comments. Each one adds to the rules that are already disabled, until `<!-- htmlhint-enable -->` enables all rules again.
+
 ## Example configuration file
 
 An example configuration file (with all rules disabled):
