@@ -52,7 +52,7 @@ export interface Ruleset {
   'src-not-empty'?: boolean
   'style-disabled'?: boolean
   'tag-no-obsolete'?: boolean
-  'tag-pair'?: boolean
+  'tag-pair'?: boolean | string[]
   'tag-self-close'?: boolean
   'tagname-lowercase'?: boolean | Array<string | RegExp>
   'tagname-specialchars'?: boolean
