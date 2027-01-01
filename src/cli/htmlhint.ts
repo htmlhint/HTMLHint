@@ -3,8 +3,9 @@
 import { queue as asyncQueue, series as asyncSeries } from 'async'
 import { Command } from 'commander'
 import { existsSync, readFileSync, statSync, writeFileSync } from 'fs'
-import { escape, globStream, globSync } from 'glob'
+import { escape, globIterate, globSync } from 'glob'
 import { dirname, isAbsolute, resolve, sep } from 'path'
+import { Readable } from 'node:stream'
 import { styleText } from 'node:util'
 import { parseGlob } from './parse-glob'
 // Native fetch is available in Node.js 18+
@@ -18,10 +19,13 @@ const formatter: Formatter = require('./formatter')
 
 const pkg = require('../../package.json')
 
+let hasFetchError = false
+
 function map(val: string) {
   const objMap: { [name: string]: string | true } = {}
   val.split(',').forEach((item) => {
-    const arrItem = item.split(/\s*=\s*/)
+    // Allow spaces around the commas in a list of rules.
+    const arrItem = item.trim().split(/\s*=\s*/)
     objMap[arrItem[0]] = arrItem[1] ? arrItem[1] : true
   })
   return objMap
@@ -215,7 +219,8 @@ function hintTargets(
       allHintCount: allHintCount,
       time: spendTime,
     })
-    const exitCode = !cliOptions.warn && allHintCount > 0 ? 1 : 0
+    const exitCode =
+      !cliOptions.warn && (allHintCount > 0 || hasFetchError) ? 1 : 0
     // Writes to a pipe can be asynchronous, and exiting drops the pending
     // ones. This callback runs once everything before it is written.
     process.stdout.write('', () => process.exit(exitCode))
@@ -315,7 +320,13 @@ function hintAllFiles(
       hintNext(messages)
     }
 
-    function hintNext(messages: Hint[]) {
+    // Without messages, the URL could not be fetched, so it was not scanned.
+    function hintNext(messages?: Hint[]) {
+      if (messages === undefined) {
+        setImmediate(next)
+        return
+      }
+
       const spendTime = new Date().getTime() - startTime
       const hintCount = messages.length
       if (hintCount > 0) {
@@ -387,7 +398,9 @@ function getGlobInfo(target: string): {
   target = target.replace(/\\/g, '/')
 
   const globInfo = parseGlob(target)
-  let base = resolve(globInfo.base)
+  // Prefer an existing directory even if its name looks like a glob (e.g. [slug]).
+  const isDirectory = existsSync(target) && statSync(target).isDirectory()
+  let base = resolve(isDirectory ? target : globInfo.base)
 
   base += /\/$/.test(base) ? '' : '/'
 
@@ -395,21 +408,10 @@ function getGlobInfo(target: string): {
   const globPath = globInfo.path
   const defaultGlob = '*.{htm,html}'
 
-  if (globInfo.is.glob === true) {
-    // no basename
-    if (globPath.basename === '') {
-      pattern += defaultGlob
-    }
-  } else {
-    // no basename
-    if (globPath.basename === '') {
-      pattern += `**/${defaultGlob}`
-    }
-    // detect directory
-    else if (existsSync(target) && statSync(target).isDirectory()) {
-      base += `${globPath.basename}/`
-      pattern = `**/${defaultGlob}`
-    }
+  if (isDirectory) {
+    pattern = `**/${defaultGlob}`
+  } else if (globPath.basename === '') {
+    pattern += globInfo.is.glob ? defaultGlob : `**/${defaultGlob}`
   }
 
   return {
@@ -494,12 +496,14 @@ function walkPath(
     })
   }
 
-  const walk = globStream(pattern, {
-    cwd: base,
-    dot: false,
-    ignore: arrIgnores,
-    nodir: true,
-  })
+  const walk = Readable.from(
+    globIterate(pattern, {
+      cwd: base,
+      dot: false,
+      ignore: arrIgnores,
+      nodir: true,
+    })
+  )
 
   walk.on('data', (file: string) => {
     base = base.replace(/^.\//, '')
@@ -530,7 +534,7 @@ function hintFile(filepath: string, ruleset?: Ruleset) {
     // ignore
   }
 
-  return HTMLHint.verify(content, ruleset)
+  return HTMLHint.verify(content, ruleset, filepath)
 }
 
 // hint stdin
@@ -557,17 +561,28 @@ function hintStdin(
 function hintUrl(
   url: string,
   ruleset: Ruleset | undefined,
-  callback: (messages: Hint[]) => void
+  callback: (messages?: Hint[]) => void
 ) {
-  const errorFn = () => callback([])
+  const errorFn = (reason: string) => {
+    hasFetchError = true
+    // The reason can repeat the URL, so redact credentials in both. A password
+    // can contain any character, so drop everything before the last "@".
+    const redact = (text: string) => text.replace(/\/\/.*@/s, '//***@')
+    console.error('Could not fetch %s: %s', redact(url), redact(reason))
+    callback()
+  }
+  // Node's fetch only says "fetch failed"; the reason is in the cause.
+  const rejectFn = (error: Error & { cause?: NodeJS.ErrnoException }) =>
+    errorFn(error.cause?.message || error.cause?.code || error.message)
+
   fetch(url).then((response) => {
     if (response.ok) {
       response.text().then((body) => {
-        const messages = HTMLHint.verify(body, ruleset)
+        const messages = HTMLHint.verify(body, ruleset, url)
         callback(messages)
-      }, errorFn)
+      }, rejectFn)
     } else {
-      errorFn()
+      errorFn(`HTTP ${response.status}`)
     }
-  }, errorFn)
+  }, rejectFn)
 }

@@ -23,6 +23,12 @@ export default {
         hasH1InBody = true
         currentH1Event = event
         h1IsEmpty = true // Assume empty until we find content
+      } else if (tagName === 'img' && currentH1Event) {
+        // The alt text of an image, such as a logo, is the heading's content
+        const alt = parser.getMapAttrs(event.attrs)['alt']
+        if (alt && alt.trim() !== '') {
+          h1IsEmpty = false
+        }
       }
     }
 

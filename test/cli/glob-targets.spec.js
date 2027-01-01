@@ -13,6 +13,7 @@ test.each([
   ['src/nes?ed/deep/page.html', nested],
   ['src/nest[ae]d/deep/*.html', nested],
   ['pages/*/index.html', slug],
+  ['pages/[slug]', slug],
   ['pages/[slug]/index.html', slug],
   ['pages/[slug]/*.html', slug],
 ])('lints the expected file for %s', (pattern, expected) => {
@@ -29,4 +30,17 @@ test.each([
   expect(reports).toHaveLength(1)
   expect(reports[0].file).toBe(join(cwd, expected))
   expect(reports[0].messages.map(({ rule }) => rule.id)).toEqual(['h1-require'])
+})
+
+test('finishes without reports when no file matches', () => {
+  const result = spawnSync(
+    process.execPath,
+    [htmlhint, '--format', 'json', 'src/*.html'],
+    { cwd, encoding: 'utf8', timeout: 10000 }
+  )
+
+  expect(result.error).toBeUndefined()
+  expect(result.stderr).toBe('')
+  expect(result.status).toBe(0)
+  expect(JSON.parse(result.stdout)).toEqual([])
 })

@@ -11,7 +11,7 @@ export default {
 
       if (tagName === 'frame' || tagName === 'iframe') {
         // Check if element has role="presentation" or role="none"
-        const role = mapAttrs['role']
+        const role = mapAttrs['role']?.toLowerCase()
         if (role === 'presentation' || role === 'none') {
           return // Rule passes - element semantics are overridden
         }

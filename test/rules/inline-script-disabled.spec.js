@@ -47,6 +47,30 @@ describe(`Rules: ${ruleId}`, () => {
   })
 
   it.each([
+    ['<form action="javascript:alert(1)"></form>', 6],
+    ['<button formaction="javascript:alert(1)">test</button>', 8],
+    ['<input type="submit" formAction=" JAVASCRIPT:alert(1)">', 21],
+    ['<svg><a xlink:href="javascript:alert(1)"></a></svg>', 8],
+  ])('%s should result in an error', (code, col) => {
+    const messages = HTMLHint.verify(code, ruleOptions)
+    expect(messages.length).toBe(1)
+    expect(messages[0].rule.id).toBe(ruleId)
+    expect(messages[0].line).toBe(1)
+    expect(messages[0].col).toBe(col)
+    expect(messages[0].type).toBe('warning')
+  })
+
+  it.each([
+    '<form action="/javascript:alert(1)"></form>',
+    '<button formaction="send.php?a=javascript:">test</button>',
+    '<input name="action" value="javascript:alert(1)">',
+    '<div data-action="javascript:alert(1)"></div>',
+  ])('%s should not result in an error', (code) => {
+    const messages = HTMLHint.verify(code, ruleOptions)
+    expect(messages.length).toBe(0)
+  })
+
+  it.each([
     'onanimationend',
     'onbeforeunload',
     'oncontextmenu',

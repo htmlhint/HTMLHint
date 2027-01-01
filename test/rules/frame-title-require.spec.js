@@ -136,4 +136,11 @@ describe(`Rules: ${ruleId}`, () => {
     const messages = HTMLHint.verify(code, ruleOptions)
     expect(messages.length).toBe(0)
   })
+
+  it('Role presentation or none in uppercase should not result in an error', () => {
+    const code =
+      '<iframe src="a.html" role="Presentation"></iframe><iframe src="a.html" role="NONE"></iframe>'
+    const messages = HTMLHint.verify(code, ruleOptions)
+    expect(messages.length).toBe(0)
+  })
 })

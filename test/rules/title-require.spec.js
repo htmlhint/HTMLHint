@@ -32,6 +32,26 @@ describe(`Rules: ${ruleId}`, () => {
     expect(messages.length).toBe(0)
   })
 
+  it('<title> not be present should result in an error when the end tag of the head is left out', () => {
+    let code = '<html><head><meta charset="utf-8"><BODY></BODY></html>'
+    let messages = HTMLHint.verify(code, ruleOptions)
+    expect(messages.length).toBe(1)
+    expect(messages[0].rule.id).toBe(ruleId)
+    expect(messages[0].line).toBe(1)
+    expect(messages[0].col).toBe(35)
+
+    code = '<html><head><body><svg><title>icon</title></svg></body></html>'
+    messages = HTMLHint.verify(code, ruleOptions)
+    expect(messages.length).toBe(1)
+  })
+
+  it('<title> in the body should be ignored when the end tag of the head is left out', () => {
+    const code =
+      '<html><head><title>test</title><body><svg><title></title></svg></body></html>'
+    const messages = HTMLHint.verify(code, ruleOptions)
+    expect(messages.length).toBe(0)
+  })
+
   it('<title></title> is empty should result in an error', () => {
     let code = '<html><head><title></title></head><body></body></html>'
     let messages = HTMLHint.verify(code, ruleOptions)

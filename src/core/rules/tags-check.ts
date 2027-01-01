@@ -19,8 +19,8 @@ const defaultTagsTypings: Record<string, Record<string, unknown>> = {
   },
   script: {
     attrsOptional: [
-      ['async', 'async'],
-      ['defer', 'defer'],
+      ['async', '', 'async'],
+      ['defer', '', 'defer'],
     ],
   },
   img: {

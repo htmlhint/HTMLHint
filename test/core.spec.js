@@ -117,6 +117,22 @@ describe('Core', () => {
       expect(messages.length).toBe(0)
     })
 
+    it('should limit a mixed-case disable-next-line to the next line', () => {
+      const code = `<!-- HTMLHint-Disable-Next-Line attr-lowercase -->
+<div CLASS="foo"></div>
+<div CLASS="bar"></div>`
+      const messages = HTMLHint.verify(code, { 'attr-lowercase': true })
+      expect(messages.map(({ line }) => line)).toEqual([3])
+    })
+
+    it('should not treat -next-line in a rule name as a directive suffix', () => {
+      const code = `<!-- htmlhint-disable attr-lowercase custom-next-line -->
+<div CLASS="foo"></div>
+<div CLASS="bar"></div>`
+      const messages = HTMLHint.verify(code, { 'attr-lowercase': true })
+      expect(messages).toHaveLength(0)
+    })
+
     it('htmlhint-disable with specific rule should disable only that rule', () => {
       const code = `<!-- htmlhint-disable attr-lowercase -->
 <div CLASS="foo">Lorem</div>
@@ -219,6 +235,54 @@ describe('Core', () => {
       expect(messages[0].line).toBe(1)
       expect(messages[0].rule.id).toBe('attr-lowercase')
     })
+
+    it('should handle disable and enable comments on the same line', () => {
+      const code = `<!-- htmlhint-disable --><div CLASS="foo">Lorem</div><!-- htmlhint-enable -->
+<div CLASS="bar">Ipsum</div>`
+      const messages = HTMLHint.verify(code, {
+        'attr-lowercase': true,
+      })
+      // Line 1 should be disabled, line 2 should have error
+      expect(messages.length).toBe(1)
+      expect(messages[0].line).toBe(2)
+      expect(messages[0].rule.id).toBe('attr-lowercase')
+    })
+
+    it('should handle several disable-next-line comments on the same line', () => {
+      const code = `<!-- htmlhint-disable-next-line attr-lowercase --><!-- htmlhint-disable-next-line alt-require -->
+<img SRC="foo.png">`
+      const messages = HTMLHint.verify(code, {
+        'attr-lowercase': true,
+        'alt-require': true,
+      })
+      expect(messages.length).toBe(0)
+    })
+
+    it('should keep rules disabled when a later comment disables another rule', () => {
+      const code = `<!-- htmlhint-disable attr-lowercase -->
+<!-- htmlhint-disable tagname-lowercase -->
+<DIV CLASS="foo">Lorem</DIV>
+<!-- htmlhint-enable -->
+<div CLASS="bar">Ipsum</div>`
+      const messages = HTMLHint.verify(code, {
+        'attr-lowercase': true,
+        'tagname-lowercase': true,
+      })
+      expect(messages.map(({ rule, line }) => [rule.id, line])).toEqual([
+        ['attr-lowercase', 5],
+      ])
+    })
+
+    it('should keep all rules disabled when a later comment names one rule', () => {
+      const code = `<!-- htmlhint-disable -->
+<!-- htmlhint-disable tagname-lowercase -->
+<DIV CLASS="foo">Lorem</DIV>`
+      const messages = HTMLHint.verify(code, {
+        'attr-lowercase': true,
+        'tagname-lowercase': true,
+      })
+      expect(messages.length).toBe(0)
+    })
   })
 
   it('Inline ruleset should not leak into later verify calls', () => {
@@ -232,5 +296,64 @@ describe('Core', () => {
     HTMLHint.verify('<!-- htmlhint alt-require:true --><img src="a.png">')
     const messages = HTMLHint.verify('<img src="a.png">')
     expect(messages.filter((m) => m.rule.id === 'alt-require').length).toBe(0)
+  })
+
+  it.each([
+    ['the given filepath', ['pages/index.html'], 'pages/index.html'],
+    ['an empty string by default', [], ''],
+  ])('should pass %s to rules in the start event', (_, args, expected) => {
+    const id = 'filepath-test'
+    const filepaths = []
+    HTMLHint.addRule({
+      id,
+      description: 'Records the filepath of the start event',
+      init(parser) {
+        parser.addListener('start', (event) => filepaths.push(event.filepath))
+      },
+    })
+
+    try {
+      HTMLHint.verify('<p></p>', { [id]: true }, ...args)
+    } finally {
+      delete HTMLHint.rules[id]
+    }
+    expect(filepaths).toEqual([expected])
+  })
+
+  it.each([
+    ['ruleset', '<!-- htmlhint '],
+    ['disable', '<!-- htmlhint-disable '],
+  ])('should handle an unclosed %s comment in linear time', (_, comment) => {
+    const code = comment + ' '.repeat(5000)
+    const start = Date.now()
+    HTMLHint.verify(code, { 'alt-require': true })
+    // Backtracking over the spaces takes more than 10 seconds
+    expect(Date.now() - start).toBeLessThan(1000)
+  })
+
+  it.each([
+    ['extra spaces', '<!--  htmlhint   alt-require:true   -->'],
+    ['line breaks around the rules', '<!-- htmlhint\nalt-require:true\n-->'],
+  ])('should parse an inline ruleset with %s', (_, comment) => {
+    const messages = HTMLHint.verify(`${comment}<img src="a.png">`, {
+      'alt-require': false,
+    })
+    expect(messages.length).toBe(1)
+  })
+
+  it('should not read past the end of an empty htmlhint comment', () => {
+    const code = '<!-- htmlhint --><img src="a.png"><!-- end -->'
+    const messages = HTMLHint.verify(code, { 'alt-require': true })
+    expect(messages.length).toBe(1)
+  })
+
+  it.each([
+    ['extra spaces', '<!--  htmlhint-disable   alt-require   -->'],
+    ['line breaks', '<!-- htmlhint-disable\nalt-require\n-->\n'],
+  ])('should parse a disable comment with %s', (_, comment) => {
+    const messages = HTMLHint.verify(`${comment}\n<img src="a.png">`, {
+      'alt-require': true,
+    })
+    expect(messages.length).toBe(0)
   })
 })
