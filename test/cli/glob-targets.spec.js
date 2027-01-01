@@ -5,6 +5,7 @@ const htmlhint = join(__dirname, '..', '..', 'bin', 'htmlhint')
 const cwd = join(__dirname, 'fixtures', 'glob-targets')
 const nested = 'src/nested/deep/page.html'
 const slug = 'pages/[slug]/index.html'
+const id = 'posts/[id].html'
 
 test.each([
   ['src/*/deep/*.html', nested],
@@ -16,6 +17,7 @@ test.each([
   ['pages/[slug]', slug],
   ['pages/[slug]/index.html', slug],
   ['pages/[slug]/*.html', slug],
+  ['posts/[id].html', id],
 ])('lints the expected file for %s', (pattern, expected) => {
   const result = spawnSync(
     process.execPath,
