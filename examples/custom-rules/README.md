@@ -30,10 +30,10 @@ You can configure the example rule in your `.htmlhintrc` file:
 }
 ```
 
-Or via command line:
+Or enable it without options via command line:
 
 ```shell
-npx htmlhint --rulesdir ./examples/custom-rules/ --rules "example-rule:{classPattern:'^[a-z][a-z0-9-]*$'}" test.html
+npx htmlhint --rulesdir ./examples/custom-rules/ --rules example-rule test.html
 ```
 
 ### Testing

@@ -199,6 +199,16 @@ function hintTargets(
     loadCustomRules(rulesdir)
   }
 
+  // Without this check, unknown rules would be skipped silently.
+  const ruleIds = Object.keys(HTMLHint.rules)
+  const unknownRules = Object.keys(options.ruleset ?? {}).filter(
+    (id) => id && !ruleIds.includes(id)
+  )
+  if (unknownRules.length > 0) {
+    console.error('Unknown rule in --rules: %s', unknownRules.join(', '))
+    process.exit(1)
+  }
+
   // start hint
   formatter.emit('start')
 
