@@ -7,6 +7,10 @@ updates:
     versioning-strategy: increase
     cooldown:
       default-days: 7
+    ignore:
+      # typescript-eslint doesn't support TypeScript 7 yet
+      - dependency-name: 'typescript'
+        versions: ['>=7']
     groups:
       dependencies:
         applies-to: version-updates
