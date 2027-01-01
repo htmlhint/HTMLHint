@@ -8,7 +8,7 @@ keywords:
 
 import { Badge } from '@astrojs/starlight/components';
 
-A H1 heading element is required in HTML documents. The heading can not be empty.
+A H1 heading element is required in HTML documents. The heading can not be empty. An image with `alt` text counts as content.
 
 Level: <Badge text="Warning" variant="caution" />
 
@@ -23,6 +23,10 @@ Level: <Badge text="Warning" variant="caution" />
 <html><body><h1>Title</h1></body></html>
 ```
 
+```html
+<html><body><h1><img src="logo.svg" alt="ACME" /></h1></body></html>
+```
+
 ### The following patterns are considered rule violations
 
 ```html
@@ -35,6 +39,10 @@ Level: <Badge text="Warning" variant="caution" />
 
 ```html
 <html><body><h1>   </h1></body></html>
+```
+
+```html
+<html><body><h1><img src="logo.svg" alt="" /></h1></body></html>
 ```
 
 ### Why this rule is important
