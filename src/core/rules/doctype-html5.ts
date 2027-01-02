@@ -5,10 +5,16 @@ export default {
   id: 'doctype-html5',
   description: 'Invalid doctype. Use: "<!DOCTYPE html>"',
   init(parser, reporter) {
+    // The HTML standard allows more whitespace, and a legacy string for tools that
+    // can't write the short doctype:
+    // https://html.spec.whatwg.org/multipage/syntax.html#the-doctype
+    const reWhitespace = /[\t\n\f\r ]+/g
+    const reDoctype = /^doctype html( system (["'])about:legacy-compat\2)? ?$/i
+
     const onComment: Listener = (event) => {
       if (
         event.long === false &&
-        event.content.toLowerCase() !== 'doctype html'
+        !reDoctype.test(event.content.replace(reWhitespace, ' '))
       ) {
         reporter.warn(
           'Invalid doctype. Use: "<!DOCTYPE html>"',
