@@ -27,3 +27,32 @@ test.each([
       .sort()
   ).toEqual(['attr-lowercase', 'id-class-value', 'tag-pair'])
 })
+
+test.each([
+  ['tag-pair,tagpair', 'tagpair'],
+  ['tag-pair:true,attr-lowercase:true', 'tag-pair:true, attr-lowercase:true'],
+  ['constructor', 'constructor'],
+])('fails when --rules %p names an unknown rule', (rules, unknown) => {
+  const result = spawnSync(
+    process.execPath,
+    [htmlhint, '--warn', '--rules', rules, 'stdin'],
+    { encoding: 'utf8', input: '<p></p>', timeout: 10000 }
+  )
+
+  expect(result.error).toBeUndefined()
+  expect(result.stderr).toBe(`Unknown rule in --rules: ${unknown}\n`)
+  expect(result.stdout).toBe('')
+  expect(result.status).toBe(1)
+})
+
+test('ignores empty items in --rules', () => {
+  const result = spawnSync(
+    process.execPath,
+    [htmlhint, '--rules', 'tag-pair,,attr-lowercase,', 'stdin'],
+    { encoding: 'utf8', input: '<p></p>', timeout: 10000 }
+  )
+
+  expect(result.error).toBeUndefined()
+  expect(result.stderr).toBe('')
+  expect(result.status).toBe(0)
+})
