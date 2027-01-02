@@ -22,13 +22,23 @@ const pkg = require('../../package.json')
 let hasFetchError = false
 
 function map(val: string) {
-  const objMap: { [name: string]: string | true } = {}
+  const objMap: { [name: string]: unknown } = {}
   val.split(',').forEach((item) => {
     // Allow spaces around the commas in a list of rules.
     const arrItem = item.trim().split(/\s*=\s*/)
-    objMap[arrItem[0]] = arrItem[1] ? arrItem[1] : true
+    objMap[arrItem[0]] = arrItem[1] ? parseRuleValue(arrItem[1]) : true
   })
   return objMap
+}
+
+// Values are JSON (true, false), but strings can be unquoted, as in an inline
+// <!-- htmlhint --> comment.
+function parseRuleValue(value: string): unknown {
+  try {
+    return JSON.parse(value)
+  } catch {
+    return value
+  }
 }
 
 const program = new Command()
