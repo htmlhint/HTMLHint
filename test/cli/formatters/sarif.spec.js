@@ -1,7 +1,47 @@
 const ChildProcess = require('child_process')
 const fs = require('fs')
+const http = require('http')
 const path = require('path')
 const os = require('os')
+
+// The formatter also writes htmlhint.sarif to the working directory
+function getFileUris(target, files = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'htmlhint-sarif-'))
+  for (const [name, content] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true })
+    fs.writeFileSync(path.join(dir, name), content)
+  }
+
+  return new Promise((resolve, reject) => {
+    ChildProcess.execFile(
+      process.execPath,
+      [
+        path.resolve(__dirname, '../../../bin/htmlhint'),
+        target,
+        '--format',
+        'sarif',
+        '--rules',
+        'tag-pair',
+      ],
+      { cwd: dir },
+      (error, stdout) => {
+        fs.rmSync(dir, { recursive: true, force: true })
+        try {
+          const run = JSON.parse(stdout).runs[0]
+          resolve({
+            artifacts: run.artifacts.map(({ location }) => location.uri),
+            results: run.results.map(
+              ({ locations }) =>
+                locations[0].physicalLocation.artifactLocation.uri
+            ),
+          })
+        } catch {
+          reject(error)
+        }
+      }
+    )
+  })
+}
 
 describe('CLI', () => {
   describe('Formatter: sarif', () => {
@@ -104,6 +144,31 @@ describe('CLI', () => {
 
         done()
       })
+    })
+
+    it('should percent-encode file names in URIs', async () => {
+      const uris = await getFileUris('.', {
+        'my pages/50% off#1.html': '<div>',
+      })
+
+      expect(uris).toEqual({
+        artifacts: ['my%20pages/50%25%20off%231.html'],
+        results: ['my%20pages/50%25%20off%231.html'],
+      })
+    })
+
+    it('should keep the URL of a page that was fetched', async () => {
+      const server = http.createServer((req, res) => res.end('<div>'))
+      await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+
+      try {
+        const url = `http://127.0.0.1:${server.address().port}/index.html?a=1`
+        const uris = await getFileUris(url)
+
+        expect(uris).toEqual({ artifacts: [url], results: [url] })
+      } finally {
+        server.close()
+      }
     })
   })
 })
