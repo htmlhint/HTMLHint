@@ -44,6 +44,10 @@ describe('Init command', () => {
         expect(config['src-not-empty']).toBe(true)
         expect(config['attr-no-duplication']).toBe(true)
         expect(config['title-require']).toBe(true)
+        expect(config['alt-require']).toBe(false)
+        expect(config['doctype-html5']).toBe(false)
+        expect(config['tag-self-close']).toBe(false)
+        expect(Object.keys(config)).toEqual([...Object.keys(config)].sort())
 
         done()
       }
