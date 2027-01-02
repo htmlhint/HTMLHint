@@ -341,6 +341,32 @@ describe('Core', () => {
       })
       expect(messages.length).toBe(0)
     })
+
+    it('should keep rules disabled when a later comment disables another rule', () => {
+      const code = `<!-- htmlhint-disable attr-lowercase -->
+<!-- htmlhint-disable tagname-lowercase -->
+<DIV CLASS="foo">Lorem</DIV>
+<!-- htmlhint-enable -->
+<div CLASS="bar">Ipsum</div>`
+      const messages = HTMLHint.verify(code, {
+        'attr-lowercase': true,
+        'tagname-lowercase': true,
+      })
+      expect(messages.map(({ rule, line }) => [rule.id, line])).toEqual([
+        ['attr-lowercase', 5],
+      ])
+    })
+
+    it('should keep all rules disabled when a later comment names one rule', () => {
+      const code = `<!-- htmlhint-disable -->
+<!-- htmlhint-disable tagname-lowercase -->
+<DIV CLASS="foo">Lorem</DIV>`
+      const messages = HTMLHint.verify(code, {
+        'attr-lowercase': true,
+        'tagname-lowercase': true,
+      })
+      expect(messages.length).toBe(0)
+    })
   })
 
   it('Inline ruleset should not leak into later verify calls', () => {

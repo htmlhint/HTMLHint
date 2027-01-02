@@ -19,6 +19,8 @@ const formatter: Formatter = require('./formatter')
 
 const pkg = require('../../package.json')
 
+let hasFetchError = false
+
 function map(val: string) {
   const objMap: { [name: string]: string | true } = {}
   val.split(',').forEach((item) => {
@@ -107,6 +109,12 @@ formatter.init(HTMLHint, {
 const format = cliOptions.format || 'default'
 if (format) {
   formatter.setFormat(format)
+}
+
+// Without this check, the default rules would be used instead.
+if (cliOptions.config !== undefined && !existsSync(cliOptions.config)) {
+  console.error('Config file not found: %s', cliOptions.config)
+  process.exit(1)
 }
 
 hintTargets(arrTargets, {
@@ -217,7 +225,8 @@ function hintTargets(
       allHintCount: allHintCount,
       time: spendTime,
     })
-    const exitCode = !cliOptions.warn && allHintCount > 0 ? 1 : 0
+    const exitCode =
+      !cliOptions.warn && (allHintCount > 0 || hasFetchError) ? 1 : 0
     // Writes to a pipe can be asynchronous, and exiting drops the pending
     // ones. This callback runs once everything before it is written.
     process.stdout.write('', () => process.exit(exitCode))
@@ -317,7 +326,13 @@ function hintAllFiles(
       hintNext(messages)
     }
 
-    function hintNext(messages: Hint[]) {
+    // Without messages, the URL could not be fetched, so it was not scanned.
+    function hintNext(messages?: Hint[]) {
+      if (messages === undefined) {
+        setImmediate(next)
+        return
+      }
+
       const spendTime = new Date().getTime() - startTime
       const hintCount = messages.length
       if (hintCount > 0) {
@@ -552,17 +567,28 @@ function hintStdin(
 function hintUrl(
   url: string,
   ruleset: Ruleset | undefined,
-  callback: (messages: Hint[]) => void
+  callback: (messages?: Hint[]) => void
 ) {
-  const errorFn = () => callback([])
+  const errorFn = (reason: string) => {
+    hasFetchError = true
+    // The reason can repeat the URL, so redact credentials in both. A password
+    // can contain any character, so drop everything before the last "@".
+    const redact = (text: string) => text.replace(/\/\/.*@/s, '//***@')
+    console.error('Could not fetch %s: %s', redact(url), redact(reason))
+    callback()
+  }
+  // Node's fetch only says "fetch failed"; the reason is in the cause.
+  const rejectFn = (error: Error & { cause?: NodeJS.ErrnoException }) =>
+    errorFn(error.cause?.message || error.cause?.code || error.message)
+
   fetch(url).then((response) => {
     if (response.ok) {
       response.text().then((body) => {
         const messages = HTMLHint.verify(body, ruleset, url)
         callback(messages)
-      }, errorFn)
+      }, rejectFn)
     } else {
-      errorFn()
+      errorFn(`HTTP ${response.status}`)
     }
-  }, errorFn)
+  }, rejectFn)
 }
