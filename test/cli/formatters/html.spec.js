@@ -1,6 +1,29 @@
 const ChildProcess = require('child_process')
 const fs = require('fs')
+const os = require('os')
 const path = require('path')
+
+// The formatter also writes report.html to the working directory
+function runInTempDir(fileName, content) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'htmlhint-html-'))
+  try {
+    fs.writeFileSync(path.join(dir, fileName), content)
+    return ChildProcess.spawnSync(
+      process.execPath,
+      [
+        path.resolve(__dirname, '../../../bin/htmlhint'),
+        fileName,
+        '--format',
+        'html',
+        '--rules',
+        'tag-pair',
+      ],
+      { cwd: dir, encoding: 'utf8' }
+    )
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+}
 
 describe('CLI', () => {
   describe('Formatter: html', () => {
@@ -82,6 +105,21 @@ describe('CLI', () => {
           done()
         }
       )
+    })
+
+    it('should close the table when there are no errors', () => {
+      const { stdout } = runInTempDir('valid.html', '<p></p>')
+
+      expect(stdout).toMatch(/<\/th><\/tr>\n<\/table>\n<footer>/)
+    })
+
+    // Windows does not allow < and > in file names
+    const itNotOnWindows = process.platform === 'win32' ? it.skip : it
+    itNotOnWindows('should escape the file name', () => {
+      const { stdout } = runInTempDir('a&b<i>.html', '<p>')
+
+      expect(stdout).toContain('a&amp;b&lt;i&gt;.html</td>')
+      expect(stdout).not.toContain('<i>')
     })
   })
 })
