@@ -12,7 +12,7 @@ export interface Ruleset {
   'attr-lowercase'?: boolean | Array<string | RegExp>
   'attr-no-duplication'?: boolean
   'attr-no-unnecessary-whitespace'?: boolean
-  'attr-sorted'?: boolean
+  'attr-sorted'?: boolean | string[]
   'attr-unsafe-chars'?: boolean
   'attr-value-double-quotes'?: boolean
   'attr-value-not-empty'?: boolean

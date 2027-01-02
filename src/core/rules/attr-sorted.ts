@@ -3,9 +3,9 @@ import { Rule } from '../types'
 export default {
   id: 'attr-sorted',
   description: 'Attribute tags must be in proper order.',
-  init(parser, reporter) {
+  init(parser, reporter, options) {
     const orderMap: { [key: string]: number } = {}
-    const sortOrder = [
+    const defaultOrder = [
       'class',
       'id',
       'name',
@@ -19,6 +19,7 @@ export default {
       'alt',
       'role',
     ]
+    const sortOrder = Array.isArray(options) ? options : defaultOrder
 
     for (let i = 0; i < sortOrder.length; i++) {
       orderMap[sortOrder[i]] = i
@@ -47,7 +48,7 @@ export default {
         // Sort a data-* attribute.
         if (a.startsWith('data-')) {
           // With another data-* attribute.
-          if (b.startsWith('data-')) {
+          if (b.startsWith('data-') && orderMap[b] === undefined) {
             return a.localeCompare(b)
           }
           // With a defined attribute or a regular attribute.
