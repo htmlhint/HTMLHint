@@ -35,6 +35,7 @@ export interface Ruleset {
   'input-requires-label'?: boolean
   'link-rel-canonical-require'?: boolean
   'main-require'?: boolean
+  'mixed-content-disabled'?: boolean
   'script-disabled'?: boolean
   'space-tab-mixed-disabled'?:
     | boolean
