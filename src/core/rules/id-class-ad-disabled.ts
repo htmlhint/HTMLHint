@@ -16,7 +16,8 @@ export default {
         attrName = attr.name
 
         if (/^(id|class)$/i.test(attrName)) {
-          if (/(^|[-_])ad([-_]|$)/i.test(attr.value)) {
+          // Only ASCII whitespace separates the classes of an element
+          if (/(^|[-_\t\n\f\r ])ad([-_\t\n\f\r ]|$)/i.test(attr.value)) {
             reporter.warn(
               `The value of attribute ${attrName} cannot use the ad keyword.`,
               event.line,
