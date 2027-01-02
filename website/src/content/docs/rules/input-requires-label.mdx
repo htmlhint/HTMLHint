@@ -10,7 +10,7 @@ keywords:
 
 import { Badge } from '@astrojs/starlight/components';
 
-All `<input>` tags must have a corresponding `<label>` tag, except for hidden inputs and buttons (`type` is `button`, `hidden`, `image`, `reset` or `submit`).
+All `<input>` tags must have a corresponding `<label>` tag, except for hidden inputs and buttons (`type` is `button`, `hidden`, `image`, `reset` or `submit`). An input with an `aria-label` or `aria-labelledby` attribute that isn't empty doesn't need a `<label>`.
 
 This rule doesn't check that buttons have an accessible name. An `<input type="button">` without a `value` has none. The `alt` text of an `<input type="image">` is checked by [`alt-require`](/rules/alt-require/).
 
@@ -37,6 +37,8 @@ Level: <Badge text="Warning" variant="caution" />
 <input id="some-id" type="password" /> <label for="some-id"/>
 <label>Password <input type="password" /></label>
 <input type="submit" value="Log in" />
+<input type="search" aria-label="Search" />
+<h2 id="search-title">Search</h2><input type="search" aria-labelledby="search-title" />
 ```
 
 ### Why this rule is important

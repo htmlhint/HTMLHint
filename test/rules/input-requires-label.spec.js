@@ -39,6 +39,19 @@ describe(`Rules: ${ruleId}`, () => {
       expect(messages.length).toBe(0)
     })
 
+    it('Input named with aria-label should result in no error', () => {
+      const code = '<input type="search" aria-label="Search" />'
+      const messages = HTMLHint.verify(code, ruleOptions)
+      expect(messages.length).toBe(0)
+    })
+
+    it('Input named with aria-labelledby should result in no error', () => {
+      const code =
+        '<h2 id="title">Search</h2><input type="search" aria-labelledby="title" />'
+      const messages = HTMLHint.verify(code, ruleOptions)
+      expect(messages.length).toBe(0)
+    })
+
     it('Input nested inside label with text before should result in no error', () => {
       const code = '<label>Password <input type="password" /></label>'
       const messages = HTMLHint.verify(code, ruleOptions)
@@ -150,6 +163,15 @@ describe(`Rules: ${ruleId}`, () => {
       const code = '</label></label><input type="password" />'
       const messages = HTMLHint.verify(code, ruleOptions)
       expect(messages.length).toBe(1)
+      expect(messages[0].rule.id).toBe(ruleId)
+      expect(messages[0].type).toBe('warning')
+    })
+
+    it('Input with an empty aria-label or aria-labelledby should result in error', () => {
+      const code =
+        '<input type="search" aria-label=" " /><input type="search" aria-labelledby="" />'
+      const messages = HTMLHint.verify(code, ruleOptions)
+      expect(messages.length).toBe(2)
       expect(messages[0].rule.id).toBe(ruleId)
       expect(messages[0].type).toBe('warning')
     })
