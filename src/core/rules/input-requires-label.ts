@@ -31,7 +31,11 @@ export default {
 
       if (tagName === 'input') {
         const type = (mapAttrs['type'] || '').toLowerCase()
-        if (!typesWithoutLabel.includes(type)) {
+        // ARIA can name an input that has no visible <label>, such as a search field
+        const hasAriaName =
+          !!mapAttrs['aria-label']?.trim() ||
+          !!mapAttrs['aria-labelledby']?.trim()
+        if (!typesWithoutLabel.includes(type) && !hasAriaName) {
           inputTags.push({
             event: event,
             col: col,
