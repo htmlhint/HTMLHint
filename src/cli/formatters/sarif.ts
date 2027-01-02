@@ -7,6 +7,7 @@ import {
   SarifRunBuilder,
 } from 'node-sarif-builder'
 import * as path from 'path'
+import { pathToFileURL } from 'url'
 import { Result } from 'sarif'
 import { ReportType } from '../../core/types'
 
@@ -108,6 +109,29 @@ function getRuleMarkdown(ruleId: string): string | undefined {
   return undefined
 }
 
+/**
+ * Get the URI of a linted file, relative to the current directory
+ * @param file The path of the file, or the URL it was fetched from
+ * @returns A valid URI reference
+ */
+function getFileUri(file: string): string {
+  if (/^https?:\/\//.test(file)) {
+    return file
+  }
+
+  const relativePath = path.relative(process.cwd(), file)
+  if (path.isAbsolute(relativePath)) {
+    // On Windows, there is no relative path to a file on another drive
+    return pathToFileURL(relativePath).href
+  }
+
+  return relativePath
+    .replace(/\\/g, '/')
+    .split('/')
+    .map(encodeURIComponent)
+    .join('/')
+}
+
 const sarifFormatter: FormatterCallback = function (formatter) {
   formatter.on('end', (event) => {
     const arrAllMessages = event.arrAllMessages
@@ -154,9 +178,7 @@ const sarifFormatter: FormatterCallback = function (formatter) {
               : (message.type.toString() as Result.level),
           messageText: message.message,
           ruleId: ruleId,
-          fileUri: path
-            .relative(process.cwd(), result.file)
-            .replace(/\\/g, '/'),
+          fileUri: getFileUri(result.file),
           startLine: message.line,
           startColumn: message.col,
           endLine: message.line,
