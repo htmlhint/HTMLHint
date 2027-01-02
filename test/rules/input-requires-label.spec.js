@@ -64,6 +64,13 @@ describe(`Rules: ${ruleId}`, () => {
       expect(messages.length).toBe(0)
     })
 
+    it.each([
+      '<label><img src="date.svg" alt="Filter by date"><input></label>',
+      '<label><input><span><IMG SRC="date.svg" ALT="Filter by date"></span></label>',
+    ])('accepts a label with image alt text: %s', (code) => {
+      expect(HTMLHint.verify(code, ruleOptions)).toHaveLength(0)
+    })
+
     it.each(['button', 'image', 'reset', 'submit', 'SUBMIT', 'HIDDEN'])(
       'Input of type %s without a label should result in no error',
       (type) => {
@@ -152,6 +159,19 @@ describe(`Rules: ${ruleId}`, () => {
       expect(messages.length).toBe(1)
       expect(messages[0].rule.id).toBe(ruleId)
       expect(messages[0].type).toBe('warning')
+    })
+
+    it.each([
+      '',
+      'alt=""',
+      'alt="   "',
+      'alt="Date" hidden',
+      'alt="Date" aria-hidden="true"',
+      'alt="Date" role="presentation"',
+      'alt="Date" role="none"',
+    ])('does not count an image with no label text: %s', (attrs) => {
+      const code = `<label><img src="date.svg" ${attrs}><input></label>`
+      expect(HTMLHint.verify(code, ruleOptions)).toHaveLength(1)
     })
 
     it('Input nested inside label with no text should result in error', () => {

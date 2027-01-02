@@ -41,6 +41,19 @@ export default {
         }
       }
 
+      if (tagName === 'img' && labelStateStack.length > 0) {
+        const role = mapAttrs['role']?.trim().toLowerCase()
+        if (
+          mapAttrs['alt']?.trim() &&
+          !('hidden' in mapAttrs) &&
+          mapAttrs['aria-hidden']?.trim().toLowerCase() !== 'true' &&
+          role !== 'none' &&
+          role !== 'presentation'
+        ) {
+          labelStateStack[labelStateStack.length - 1].hasText = true
+        }
+      }
+
       if (tagName === 'label') {
         if ('for' in mapAttrs && mapAttrs['for'] !== '') {
           // explicit label: associates with the referenced control, not nested ones
