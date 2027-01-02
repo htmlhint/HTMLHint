@@ -34,4 +34,28 @@ describe('Rule: meta-description-require', () => {
       '<meta name="description"> must be present in <head> tag.'
     )
   })
+
+  it('should report an error when meta description is only inside body after head', () => {
+    const code = `<!DOCTYPE html><html><head></head><body><meta name="description" content="A description."></body></html>`
+    const messages = HTMLHint.verify(code, { [ruleId]: true })
+    expect(messages.length).toBe(1)
+    expect(messages[0].message).toBe(
+      '<meta name="description"> must be present in <head> tag.'
+    )
+  })
+
+  it('should report an error when meta description is inside body with closing head tag omitted', () => {
+    const code = `<!DOCTYPE html><html><head><body><meta name="description" content="A description."></body></html>`
+    const messages = HTMLHint.verify(code, { [ruleId]: true })
+    expect(messages.length).toBe(1)
+    expect(messages[0].message).toBe(
+      '<meta name="description"> must be present in <head> tag.'
+    )
+  })
+
+  it('should not let a blank meta description in body override a valid one in head', () => {
+    const code = `<!DOCTYPE html><html><head><meta name="description" content="A description."></head><body><meta name="description" content=" "></body></html>`
+    const messages = HTMLHint.verify(code, { [ruleId]: true })
+    expect(messages.length).toBe(0)
+  })
 })

@@ -7,6 +7,7 @@ export default {
     '<link rel="canonical"> with non-blank href must be present in <head> tag.',
   init(parser, reporter) {
     let headSeen = false
+    let inHead = false
     let linkCanonicalSeen = false
     let linkCanonicalHref = ''
     let headEvent: Block | null = null
@@ -14,9 +15,14 @@ export default {
     const onTagStart: Listener = (event) => {
       const tagName = event.tagName.toLowerCase()
       if (tagName === 'head') {
+        // Browsers ignore a second <head> start tag
+        if (headSeen) return
         headSeen = true
+        inHead = true
         headEvent = event
-      } else if (tagName === 'link') {
+      } else if (tagName === 'body') {
+        inHead = false
+      } else if (inHead && tagName === 'link') {
         const mapAttrs = parser.getMapAttrs(event.attrs)
         if (mapAttrs['rel'] && mapAttrs['rel'].toLowerCase() === 'canonical') {
           linkCanonicalSeen = true
@@ -25,7 +31,14 @@ export default {
       }
     }
 
+    const onTagEnd: Listener = (event) => {
+      if (event.tagName.toLowerCase() === 'head') {
+        inHead = false
+      }
+    }
+
     parser.addListener('tagstart', onTagStart)
+    parser.addListener('tagend', onTagEnd)
     parser.addListener('end', () => {
       if (headSeen && headEvent) {
         if (!linkCanonicalSeen) {
